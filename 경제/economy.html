@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>happy123bright — 경제 · 투자 대시보드</title>
+    <meta name="description" content="FRED 매크로 지표 순환 사이클과 발표 일정을 한눈에 보는 위젯" />
+
+    <!-- PWA: 홈 화면에 추가 시 아이콘·독립 실행(standalone)으로 동작 -->
+    <link rel="manifest" href="/경제/manifest.webmanifest" />
+    <meta name="theme-color" content="#0c1426" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/경제/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/경제/icons/icon-192.png" />
+
+    <!-- iOS: manifest 미지원이라 별도 메타 태그로 홈 화면 추가 지원 -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="happy123bright" />
+    <link rel="apple-touch-icon" href="/경제/icons/apple-touch-icon.png" />
+
+    <script>
+      // 위젯 모드 진입 시 초기 깜빡임 없이 다크 테마 클래스 적용
+      (function () {
+        var isWidget =
+          location.pathname.indexOf('/widget') === 0 ||
+          new URLSearchParams(location.search).get('view') === 'widget';
+        if (isWidget) {
+          document.documentElement.classList.add('is-widget');
+        }
+      })();
+    </script>
+
+    <style>
+      :root {
+        --bg: #f4f6f9;
+        --card: #ffffff;
+        --border: #e5e7eb;
+        --text: #0f172a;
+        --sub: #475569;
+        --accent: #1d4ed8;
+        --chip-bg: #eef2f7;
+        --font-sans: -apple-system, BlinkMacSystemFont, "SamsungOne", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif;
+      }
+
+      html.is-widget {
+        --bg: #0c1426;
+        --card: #0d1117;
+        --border: #1f2937;
+        --text: #f1f5f9;
+        --sub: #a5b4c4;
+        --accent: #2563eb;
+        --chip-bg: #161b22;
+      }
+
+      html, body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+      }
+
+      /* 공통 상단 바 (nav.html / english_chunks_all_a4.html / major.html 테마 일치) */
+      .top-bar {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+        transition: transform 0.22s ease;
+        will-change: transform;
+      }
+
+      .top-bar.nav-hidden {
+        transform: translateY(-105%);
+      }
+
+      .top-bar-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 26px;
+      }
+
+      html.is-widget .top-bar-inner {
+        max-width: 480px;
+      }
+
+      .top-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      /* nav.html 공통 메뉴 스타일 */
+      .site-nav {
+        display: inline-flex;
+        align-items: center;
+        background: var(--chip-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1.5px;
+        gap: 1.5px;
+        flex-shrink: 0;
+      }
+
+      .site-nav a {
+        font-family: var(--font-sans);
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.2;
+        padding: 3px 6px;
+        border-radius: 4.5px;
+        color: var(--sub);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .site-nav a:hover {
+        color: var(--text);
+      }
+
+      .site-nav a.active {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      /* 우측 대시보드 / 위젯 전환 칩 (site-nav 동일 테마) */
+      .view-switch {
+        display: inline-flex;
+        align-items: center;
+        background: var(--chip-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1.5px;
+        gap: 1.5px;
+        flex-shrink: 0;
+      }
+
+      .view-switch a {
+        font-family: var(--font-sans);
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.2;
+        padding: 3px 7px;
+        border-radius: 4.5px;
+        color: var(--sub);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .view-switch a:hover {
+        color: var(--text);
+      }
+
+      .view-switch a.active {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      /* React 대시보드 상단 첫 줄을 nav.html 테마와 조화롭게 맞춤 */
+      .eco-top-row {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-family: var(--font-sans);
+      }
+
+      .eco-top-title-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        flex-wrap: wrap;
+        min-width: 0;
+      }
+
+      .eco-top-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        letter-spacing: -0.01em;
+      }
+
+      .eco-top-sub {
+        font-size: 10.5px;
+        color: var(--sub);
+      }
+
+      .eco-top-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .eco-signal-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--chip-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 2px 7px;
+        font-family: var(--font-sans);
+      }
+
+      .eco-widget-btn {
+        font-family: var(--font-sans) !important;
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        height: 24px !important;
+        padding: 0 8px !important;
+        border-radius: 6px !important;
+        background: var(--chip-bg) !important;
+        border-color: var(--border) !important;
+        color: var(--sub) !important;
+        box-shadow: none !important;
+      }
+
+      .eco-widget-btn:hover {
+        background: var(--accent) !important;
+        border-color: var(--accent) !important;
+        color: #ffffff !important;
+      }
+    </style>
+
+    <script type="module" crossorigin src="/경제/assets/index-d3pkjshh.js"></script>
+    <link rel="stylesheet" crossorigin href="/경제/assets/index-bdondhxl.css" />
+    <script src="/nav.js" defer></script>
+  </head>
+  <body>
+    <header class="top-bar" id="siteTopbar">
+      <div class="top-bar-inner">
+        <div class="top-bar-left">
+          <div data-site-nav="/nav.html"></div>
+        </div>
+        <div class="view-switch" role="group" aria-label="보기 전환">
+          <a href="/경제/economy.html" id="btnViewDash">대시보드</a>
+          <a href="/경제/economy.html?view=widget" id="btnViewWidget">위젯</a>
+        </div>
+      </div>
+    </header>
+
+    <div id="root"></div>
+
+    <script>
+      (function () {
+        var isWidget = document.documentElement.classList.contains('is-widget');
+        var dashBtn = document.getElementById('btnViewDash');
+        var widgetBtn = document.getElementById('btnViewWidget');
+        if (dashBtn && widgetBtn) {
+          dashBtn.classList.toggle('active', !isWidget);
+          widgetBtn.classList.toggle('active', isWidget);
+        }
+
+        // 아래로 스크롤 시 상단 바 숨김, 위로 스크롤 시 다시 표시
+        var bar = document.getElementById('siteTopbar');
+        var lastY = window.scrollY || 0;
+        var ticking = false;
+        window.addEventListener('scroll', function () {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () {
+            var y = window.scrollY || 0;
+            if (y <= 12) {
+              bar.classList.remove('nav-hidden');
+            } else if (y > lastY + 8) {
+              bar.classList.add('nav-hidden');
+            } else if (y < lastY - 8) {
+              bar.classList.remove('nav-hidden');
+            }
+            lastY = y;
+            ticking = false;
+          });
+        }, { passive: true });
+      })();
+    </script>
+  </body>
+</html>

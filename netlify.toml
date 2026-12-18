@@ -1,0 +1,108 @@
+# Netlify 설정 — 정적 페이지(영어/회화/전공/경제) + 서버리스 함수(FRED 프록시) + API 프록시
+
+[build]
+  publish = "."
+  # ⚠ 이 폴더(사이트 루트 기준 netlify/functions)에 indicator-snapshots.js,
+  #   indicator-history.js, release-dates.js 가 반드시 함께 업로드되어야 합니다.
+  functions = "netlify/functions"
+[functions]
+  node_bundler = "esbuild"
+
+# 루트 접속 시 바로 영어(english.html) 실행 (Location 헤더 호환을 위해 퍼센트 인코딩 사용)
+[[redirects]]
+  from = "/"
+  to = "/%EC%98%81%EC%96%B4/english.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/index.html"
+  to = "/%EC%98%81%EC%96%B4/english.html"
+  status = 302
+  force = true
+
+# 프런트가 호출하는 /invest/* 경로를 FRED 함수로 리라이트 (쿼리스트링 자동 전달)
+[[redirects]]
+  from = "/invest/indicator-snapshots/"
+  to = "/.netlify/functions/indicator-snapshots"
+  status = 200
+
+[[redirects]]
+  from = "/invest/indicator-history/"
+  to = "/.netlify/functions/indicator-history"
+  status = 200
+
+[[redirects]]
+  from = "/invest/release-dates/"
+  to = "/.netlify/functions/release-dates"
+  status = 200
+
+# 영어(Supadata) 자막 API 프록시 (기존 영어/_redirects 통합)
+[[redirects]]
+  from = "/sd/*"
+  to = "https://api.supadata.ai/v1/:splat"
+  status = 200
+  force = true
+
+# 전공(major.html) 선택형 AI API 프록시 (CORS 우회)
+[[redirects]]
+  from = "/cl/*"
+  to = "https://api.anthropic.com/v1/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/oa/*"
+  to = "https://api.openai.com/v1/:splat"
+  status = 200
+  force = true
+
+# 경제 위젯 전용 경로 (/widget)는 /경제/economy.html로 연결
+[[redirects]]
+  from = "/widget"
+  to = "/경제/economy.html"
+  status = 200
+
+[[redirects]]
+  from = "/widget/*"
+  to = "/경제/economy.html"
+  status = 200
+
+# 경제 React 번들·PWA가 루트 경로로 호출할 수 있는 자산/서비스워커 호환 리라이트
+[[redirects]]
+  from = "/economy.html"
+  to = "/경제/economy.html"
+  status = 200
+
+[[redirects]]
+  from = "/sw.js"
+  to = "/경제/sw.js"
+  status = 200
+
+[[redirects]]
+  from = "/manifest.webmanifest"
+  to = "/경제/manifest.webmanifest"
+  status = 200
+
+[[redirects]]
+  from = "/assets/*"
+  to = "/경제/assets/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/icons/*"
+  to = "/경제/icons/:splat"
+  status = 200
+
+# 서비스 워커가 하위 폴더에서도 루트(/) 전체 스코프를 제어할 수 있도록 허용
+[[headers]]
+  for = "/경제/sw.js"
+  [headers.values]
+    Service-Worker-Allowed = "/"
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Service-Worker-Allowed = "/"
+    Cache-Control = "no-cache"

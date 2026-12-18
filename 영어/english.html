@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0f1115">
+<title>영·한 스크립트 뷰어</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--card2:#13161c;--line:#2a2f3a;--text:#eceef2;--sub:#98a1b0;--accent:#5b9dff;--on:#1d2a44;--ok:#4ade80;--ok-soft:rgba(74,222,128,.14);--fs:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:600px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:5px;padding:8px;flex:none;max-height:60px;overflow:hidden;transition:max-height .22s,padding .22s,visibility .22s}
+#bLib,#bSet{font-size:18px;padding:0 11px}
+header.hide{max-height:0;padding-top:0;padding-bottom:0;visibility:hidden}
+
+.site-nav-slot{display:inline-flex;align-items:center;flex:none;min-height:38px}
+/* 좌측 최상단 사이트 전환 버튼 (영어 · 회화 · 전공) */
+.site-nav{display:inline-flex;align-items:center;flex:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
+.site-nav a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--sub);min-height:34px;padding:0 7px;border-radius:7px;font-size:12px;font-weight:700;white-space:nowrap;letter-spacing:-.02em;transition:background-color .15s,color .15s}
+.site-nav a:hover{color:var(--text)}
+.site-nav a.active{background:var(--accent);color:#07101f}
+.site-nav a:active{opacity:.75}
+
+input,textarea{width:100%;min-width:0;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit}
+header input{padding:9px 10px;font-size:14px}
+button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap;cursor:pointer;font-family:inherit}
+button.primary{background:var(--accent);border-color:var(--accent);color:#07101f;font-weight:700}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.player{width:100%;aspect-ratio:16/9;background:#000;flex:none}
+.player iframe,#player{width:100%;height:100%;display:block;border:0}
+.bar{position:relative;flex:none;height:53px;border-bottom:1px solid var(--line);z-index:2;transition:height .22s}
+.bar nav{display:flex;gap:6px;padding:8px 52px 8px 8px;overflow-x:auto;height:52px;transition:transform .22s,visibility .22s}
+#bFold{position:absolute;right:6px;top:8px;width:38px;min-height:36px;padding:0;font-size:20px;box-shadow:-6px 0 10px var(--bg)}
+.bar.folded{height:0;border:0}
+.bar.folded nav{transform:translateX(100%);visibility:hidden}
+.bar.folded #bFold{opacity:.75}
+.bar nav button{flex:none;min-height:36px;padding:0 10px;font-size:13px}
+#status{font-size:12px;color:var(--sub);padding:6px 12px;display:none}
+#status.show{display:block;white-space:pre-line;line-height:1.6}
+.sdbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 8px calc(40vh + env(safe-area-inset-bottom));position:relative}
+.chapter{margin:14px 4px 6px;font-size:13px;font-weight:700;color:var(--accent)}
+.row{display:flex;gap:10px;padding:10px;border-radius:12px;border:1px solid transparent;cursor:pointer}
+.row.active{background:var(--on);border-color:var(--accent)}
+.time{flex:none;width:44px;font-size:12px;color:var(--accent);padding-top:3px;font-variant-numeric:tabular-nums}
+.en{font-size:var(--fs);line-height:1.5}
+.ko{font-size:var(--fs);line-height:1.6;color:#b9d3ff;margin-top:4px;word-break:keep-all;overflow-wrap:anywhere}
+.mode-en .ko,.mode-ko .en{display:none}
+.empty{color:var(--sub);font-size:14px;line-height:1.8;padding:20px 12px}
+dialog{width:min(94vw,560px);max-height:88dvh;margin:auto;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:14px}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(3px)}
+dialog h2{font-size:16px;margin-bottom:10px}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.dhead h2{margin:0}
+.dhead button{width:36px;min-height:36px;padding:0;font-size:16px}
+dialog p{font-size:13px;color:var(--sub);line-height:1.6;margin:8px 0}
+textarea{height:38dvh;font-size:16px;resize:none}
+.btns{display:flex;gap:6px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+
+/* 가시성 개선된 설정 모달 (#dSet) */
+#dSet{display:none;padding:0;overflow:hidden;border-color:#353d4d;box-shadow:0 18px 48px rgba(0,0,0,.6)}
+#dSet[open]{display:flex;flex-direction:column}
+#dSet .dhead{margin:0;padding:13px 16px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
+#dSet .dhead h2{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.set-body{padding:14px 16px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.set-card{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;gap:10px}
+.set-card-title{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:-.01em;text-transform:uppercase}
+.set-field{display:flex;flex-direction:column;gap:5px}
+.set-lbl-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.set-lbl-row label{font-size:13px;font-weight:700;color:var(--text)}
+.set-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--card);color:var(--sub);border:1px solid var(--line)}
+.set-pill.on{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.pw-row{display:flex;gap:6px;align-items:center}
+.pw-row input{padding:9px 11px;font-size:14px;background:var(--bg)}
+.pw-row input:focus{outline:none;border-color:var(--accent)}
+.btn-eye{flex:none;width:40px;min-height:40px;padding:0;font-size:15px;background:var(--card)}
+.set-help{font-size:11.5px;color:var(--sub);line-height:1.45;margin:0}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.set-grid button{min-height:38px;font-size:12.5px;font-weight:600;padding:0 10px}
+.set-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px;background:var(--card);border-top:1px solid var(--line);flex:none}
+.set-foot-note{font-size:11px;color:var(--sub)}
+.set-foot .btns{margin:0}
+.set-foot button{min-height:38px;padding:0 16px}
+
+#dLib[open]{display:flex;flex-direction:column}
+#dLib{width:min(100vw - 8px,760px);max-width:none;height:94dvh;max-height:94dvh;padding:10px 6px}
+.libtop{display:flex;align-items:center;gap:6px;margin:0 0 8px 4px;min-height:40px;flex:none}
+#chHead{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.acts{flex:none;display:flex;gap:4px;position:relative}
+.acts button{width:40px;min-height:40px;padding:0;font-size:18px}
+#more{position:absolute;right:0;top:calc(100% + 4px);z-index:5;display:flex;gap:4px;padding:6px;background:var(--bg);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 18px #000a}
+#more[hidden]{display:none}
+#chHead .av{width:40px;height:40px}
+#chHead .who{flex:1;min-width:0;line-height:1.25}
+#chHead .who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chHead .nm{font-size:16px;font-weight:700;color:#fff}
+#chHead .who .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:break-word}
+#chHead .subs{font-size:12px;color:#8a93a3}
+.libwrap{flex:1;min-height:0;display:flex;gap:6px}
+#chips{flex:none;width:50px;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line);padding-right:3px}
+.chip{width:100%;background:none;border:0;border-radius:10px;padding:5px 0;min-height:0;display:flex;justify-content:center}
+.chip.on{background:var(--on)}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;position:relative;color:var(--text)}
+.av img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:50%}
+.chip.on .av{border-color:var(--accent)}
+.av b{z-index:1;position:absolute;right:-4px;bottom:-4px;background:var(--accent);color:#07101f;border-radius:9px;font-size:9px;padding:0 4px;line-height:13px}
+.libmain{flex:1;min-width:0;display:flex;flex-direction:column}
+#sorts{display:flex;gap:4px;margin-bottom:6px}
+#sorts button{flex:auto;min-height:32px;font-size:12px;padding:0 4px}
+.meta{display:block;font-size:10.5px;letter-spacing:-.2px;line-height:1.3;color:var(--sub);margin-top:3px;font-weight:400}
+.meta span{display:block}
+.item{position:relative;margin-bottom:6px}
+#lib{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.item .go{display:block;width:100%;text-align:left;overflow:hidden;padding:7px 8px;white-space:normal;line-height:1.35;font-size:13px}
+.item .meta{padding-right:28px}
+.item .del{position:absolute;right:2px;bottom:2px;width:30px;height:30px;min-height:0;padding:0;font-size:14px;background:none;border:0}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+label.chk input{width:18px;height:18px}
+@media (max-width:430px){
+ header{gap:4px;padding:6px}
+ .site-nav a{padding:0 5.5px;font-size:11px;min-height:34px}
+ header button{padding:0 9px;font-size:13px}
+ #bLib{padding:0 8px}
+ .set-grid{grid-template-columns:1fr}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #app{max-width:none;display:grid;grid-template-columns:58% minmax(0,1fr);grid-template-rows:auto auto auto 1fr}
+ header,.player{grid-column:1}
+ .player{grid-row:2/5;align-self:start;max-height:calc(100dvh - 60px)}
+ .bar{grid-column:2;grid-row:1}
+ .bar.folded{z-index:3}
+ #status{grid-column:2;grid-row:2}
+ #list{grid-column:2;grid-row:3/5;min-height:0}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="site-nav-slot" data-site-nav="/nav.html"></div>
+    <input id="url" type="url" placeholder="유튜브 주소 붙여넣기" autocomplete="off">
+    <button id="load" class="primary">열기</button>
+    <button id="bLib" aria-label="저장목록" title="저장목록">📚</button>
+  </header>
+  <div class="player"><div id="player"></div></div>
+  <div class="bar" id="bar">
+  <nav id="menu">
+    <button id="bPaste" class="primary">Script입력</button>
+    <button id="bFollow" aria-pressed="true">자동스크롤</button>
+    <button id="bMode">영+한</button>
+    <button id="bSmall">가−</button>
+    <button id="bBig">가＋</button>
+    <button id="bCopy">복사</button>
+    <button id="bSet" aria-label="설정" title="설정">⚙️</button>
+  </nav>
+    <button id="bFold" aria-controls="menu" aria-expanded="true" aria-label="메뉴 접기">›</button>
+  </div>
+  <div id="status" role="status"></div>
+  <main id="list"></main>
+</div>
+
+<dialog id="dPaste">
+  <h2>영어 스크립트 붙여넣기</h2>
+  <textarea id="raw" placeholder="0:011초[music]&#10;0:022초Indeed, derivatives markets are..."></textarea>
+  <label class="chk"><input type="checkbox" id="filler" checked>um, uh 등 군말 제거</label>
+  <p>유튜브 앱/웹의 '스크립트 표시' 내용을 그대로 붙여넣으세요. 영어·한국어가 정리된 글을 넣으면 번역 없이 그대로 보여줍니다.</p>
+  <div class="btns"><button data-close>닫기</button><button id="apply" class="primary">문장 정리 + 번역</button></div>
+</dialog>
+
+<dialog id="dLib">
+  <div class="libtop">
+    <div id="chHead"></div>
+    <div class="acts">
+      <button id="bMore" aria-label="공유·저장·가져오기" title="공유·저장·가져오기" aria-controls="more" aria-expanded="false">🗂️</button>
+      <div id="more" hidden>
+        <button id="bShare" aria-label="공유" title="공유">📤</button>
+        <button id="bExp" aria-label="파일 저장" title="파일 저장">💾</button>
+        <button id="bImp" aria-label="가져오기" title="가져오기">📥</button>
+      </div>
+      <button data-close aria-label="닫기" title="닫기">❌</button>
+    </div>
+  </div>
+  <div class="libwrap">
+    <div id="chips"></div>
+    <div class="libmain">
+      <div id="sorts"></div>
+      <div id="lib"></div>
+    </div>
+  </div>
+  <input type="file" id="fImp" accept=".json,application/json" hidden>
+</dialog>
+
+<dialog id="dPw">
+  <h2>편집 암호</h2>
+  <form id="pwForm">
+    <input id="pw" type="password" placeholder="암호 입력" autocomplete="current-password" required>
+    <p id="pwMsg" role="status"></p>
+    <div class="btns"><button type="button" data-close>닫기</button><button class="primary">확인</button></div>
+  </form>
+</dialog>
+
+<dialog id="dSet">
+  <div class="dhead">
+    <h2>⚙️ 번역 · API · 공유 설정</h2>
+    <button data-close aria-label="닫기" title="닫기">✕</button>
+  </div>
+  <div class="set-body">
+    <section class="set-card">
+      <div class="set-card-title">API 키 설정</div>
+
+      <div class="set-field">
+        <div class="set-lbl-row">
+          <label for="key">Gemini API 키</label>
+          <span class="set-pill" id="pillKey">미입력</span>
+        </div>
+        <div class="pw-row">
+          <input id="key" type="password" placeholder="AIzaSy... (비우면 무료 Google 번역)" autocomplete="off">
+          <button type="button" class="btn-eye" data-eye="key" aria-label="키 표시 전환">👁️</button>
+        </div>
+        <p class="set-help">문맥 반영 자연스러운 번역 및 AI 문장 분리에 사용됩니다. 전공 학습 페이지와도 공유할 수 있습니다.</p>
+      </div>
+
+      <div class="set-field">
+        <div class="set-lbl-row">
+          <label for="skey">Supadata API 키</label>
+          <span class="set-pill" id="pillSkey">미입력</span>
+        </div>
+        <div class="pw-row">
+          <input id="skey" type="password" placeholder="sd_... (유튜브 자막 자동 가져오기)" autocomplete="off">
+          <button type="button" class="btn-eye" data-eye="skey" aria-label="키 표시 전환">👁️</button>
+        </div>
+        <p class="set-help">Netlify <code>netlify.toml</code> 프록시(<code>/sd/</code>)를 통해 등록된 영어 자막을 자동으로 가져옵니다.</p>
+      </div>
+
+      <div class="set-field">
+        <div class="set-lbl-row">
+          <label for="ykey">YouTube Data API 키</label>
+          <span class="set-pill" id="pillYkey">미입력</span>
+        </div>
+        <div class="pw-row">
+          <input id="ykey" type="password" placeholder="AIzaSy... (선택 · 채널/조회수 정보)" autocomplete="off">
+          <button type="button" class="btn-eye" data-eye="ykey" aria-label="키 표시 전환">👁️</button>
+        </div>
+        <p class="set-help">입력 시 저장목록에 채널 아이콘·구독자수·조회수·영상길이·업로드일이 표시됩니다.</p>
+      </div>
+    </section>
+
+    <section class="set-card">
+      <div class="set-card-title">Firebase 공유 저장소</div>
+      <div class="set-grid">
+        <button id="upload" type="button">☁️ 이 기기 저장분 공유</button>
+        <button id="logout" type="button">🔒 편집 권한 해제</button>
+      </div>
+      <p class="set-help">연결 프로젝트: <code>happyenglish-d5bcc</code> (읽기 전체 공개 / 쓰기 편집 암호 인증)</p>
+    </section>
+
+    <section class="set-card">
+      <div class="set-card-title">스크립트 재분석 · 재번역</div>
+      <div class="set-grid">
+        <button id="redo" type="button">🔄 이 영상 다시 처리</button>
+        <button id="redoAll" type="button">📚 저장 전체 다시 처리</button>
+      </div>
+      <p class="set-help">API 키 입력 후 문장 분리와 번역을 최신 기준으로 다시 실행합니다.</p>
+    </section>
+  </div>
+
+  <div class="set-foot">
+    <span class="set-foot-note">모든 키는 이 브라우저에만 저장</span>
+    <div class="btns">
+      <button data-close type="button">닫기</button>
+      <button id="saveKey" class="primary" type="button">저장</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/nav.js" defer></script>
+<script src="parser.js"></script>
+<script src="cloud.js"></script>
+<script src="supa.js"></script>
+<script src="app.js"></script>
+<script>
+(() => {
+  const pairs = [['key', 'pillKey'], ['skey', 'pillSkey'], ['ykey', 'pillYkey']];
+  const syncPills = () => pairs.forEach(([i, p]) => {
+    const inp = document.getElementById(i), pill = document.getElementById(p);
+    if (!inp || !pill) return;
+    const on = inp.value.trim().length > 0;
+    pill.textContent = on ? '입력됨' : '미입력';
+    pill.classList.toggle('on', on);
+  });
+  pairs.forEach(([i]) => document.getElementById(i)?.addEventListener('input', syncPills));
+  document.querySelectorAll('#dSet [data-eye]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const inp = document.getElementById(b.dataset.eye);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      b.textContent = show ? '🙈' : '👁️';
+    });
+  });
+  const dlg = document.getElementById('dSet');
+  if (dlg) new MutationObserver(() => { if (dlg.open) syncPills(); }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+})();
+</script>
+</body>
+</html>

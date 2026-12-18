@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>기술사 기출문제 학습 (조경 · 자연환경 · 산림)</title>
+<style>
+  :root {
+    --fs: 12.5px;
+    --bg: #f4f6f9;
+    --page-bg: #ffffff;
+    --card: #ffffff;
+    --header: rgba(255, 255, 255, 0.95);
+    --text: #111827;
+    --muted: #64748b;
+    --sub: #475569;
+    --border: #e5e7eb;
+    --accent: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.11);
+    --accent-border: #3b82f6;
+    --chip-bg: #eef2f7;
+    --chip-active-bg: #1e293b;
+    --chip-active-tx: #ffffff;
+    --theme-bar: #e8eef6;
+    --theme-tx: #1e3a5f;
+    --num-tx: #94a3b8;
+    --ans-bg: #f8fafc;
+    --ans-head: #eef4fb;
+    --ok: #15803d;
+    --ok-soft: rgba(22, 163, 74, 0.12);
+    --warn: #b45309;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --err: #b91c1c;
+    --err-soft: rgba(220, 38, 38, 0.12);
+    --page-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #000000;
+    --page-bg: #090d13;
+    --card: #0d1117;
+    --header: rgba(13, 17, 23, 0.96);
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --sub: #a5b4c4;
+    --border: #1f2937;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.15);
+    --accent-border: #60a5fa;
+    --chip-bg: #161b22;
+    --chip-active-bg: #3b82f6;
+    --chip-active-tx: #ffffff;
+    --theme-bar: #131c2b;
+    --theme-tx: #93c5fd;
+    --num-tx: #64748b;
+    --ans-bg: #111824;
+    --ans-head: #152133;
+    --ok: #4ade80;
+    --ok-soft: rgba(74, 222, 128, 0.14);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.14);
+    --err: #f87171;
+    --err-soft: rgba(248, 113, 113, 0.14);
+    --page-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SamsungOne", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif;
+    font-size: var(--fs);
+    line-height: 1.45;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: contain;
+  }
+
+  /* Smart auto-hide sticky navigation bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--header);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 10px 6px;
+    transform: translateY(0);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .topbar.nav-hidden {
+    transform: translateY(-108%);
+    pointer-events: none;
+  }
+
+  .topbar-inner {
+    max-width: 210mm;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .site-nav-slot {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 26px;
+  }
+
+  /* Top-left site navigation (영어 · 회화 · 전공) */
+  .site-nav {
+    display: inline-flex;
+    align-items: center;
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--sub);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    padding: 3px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    line-height: 1.2;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .site-nav a:hover {
+    color: var(--text);
+  }
+  .site-nav a.active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .ctrl-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--chip-bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .btn:active { opacity: 0.72; }
+  .btn.active {
+    background: var(--chip-active-bg);
+    color: var(--chip-active-tx);
+    border-color: transparent;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: transparent;
+  }
+  .btn-soft {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+  .btn-danger {
+    background: var(--err-soft);
+    color: var(--err);
+    border-color: transparent;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Filter rows: 종목 / 시행연도 / 회차 */
+  .filter-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .filter-lbl {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: -0.03em;
+    flex-shrink: 0;
+    min-width: 26px;
+    text-align: center;
+    background: var(--theme-bar);
+    color: var(--theme-tx);
+    padding: 2.5px 5px;
+    border-radius: 4px;
+  }
+
+  .chips {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 1px 0;
+    flex: 1;
+    min-width: 0;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--chip-bg);
+    color: var(--sub);
+    cursor: pointer;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip.active {
+    background: var(--chip-active-bg);
+    color: var(--chip-active-tx);
+    border-color: transparent;
+  }
+  .chip.soon {
+    opacity: 0.58;
+    border-style: dashed;
+  }
+
+  /* Main container - matches english_chunks_all_a4.html */
+  .wrap {
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 12px 10px 64px;
+  }
+
+  /* Data banner / status bar */
+  .banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--sub);
+  }
+  .banner strong { color: var(--text); }
+  .banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  /* Summary strip */
+  .summary-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 2px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .summary-strip b { color: var(--text); }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 1 230px;
+    min-width: 140px;
+  }
+  .search-box input {
+    width: 100%;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    font-family: inherit;
+    outline: none;
+  }
+  .search-box input:focus {
+    border-color: var(--accent-border);
+  }
+
+  /* Section card (per Year / Round / Period) */
+  .theme-sec {
+    background: var(--page-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--page-shadow);
+    padding: 12px 14px;
+    margin: 0 auto 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .theme-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--theme-bar);
+    color: var(--theme-tx);
+    padding: 7px 11px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .theme-hd .theme-meta {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.85;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .cards-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Question card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    transition: border-color 0.16s ease;
+  }
+  .card.has-ans {
+    border-left: 3px solid var(--accent);
+  }
+
+  .c-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+    border-bottom: 1px dashed var(--border);
+    flex-wrap: wrap;
+  }
+
+  .c-head-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .c-num {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .c-img {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--warn);
+    background: var(--warn-soft);
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .load-more-wrap {
+    text-align: center;
+    margin: 14px 0 8px;
+  }
+  .load-more-wrap .btn {
+    padding: 8px 18px;
+    font-size: 11.5px;
+  }
+
+  .c-score {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--sub);
+    background: var(--chip-bg);
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .badge-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    background: var(--ok-soft);
+    color: var(--ok);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .q-text {
+    font-size: calc(var(--fs) + 0.8px);
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.52;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .q-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ai-select {
+    appearance: none;
+    background: var(--chip-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3.5px 7px;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Answer display box */
+  .ans-wrap {
+    margin-top: 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--ans-bg);
+    overflow: hidden;
+  }
+
+  .ans-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--ans-head);
+    border-bottom: 1px solid var(--border);
+    font-size: 10.5px;
+    flex-wrap: wrap;
+  }
+  .ans-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .author-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 800;
+    color: var(--theme-tx);
+    background: var(--page-bg);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+  }
+  .ans-time {
+    color: var(--muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sync-pill {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    border-radius: 4px;
+  }
+  .sync-pill.cloud { background: var(--ok-soft); color: var(--ok); }
+  .sync-pill.local { background: var(--warn-soft); color: var(--warn); }
+
+  .ans-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ver-select {
+    background: var(--page-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 10px;
+    padding: 2px 5px;
+    font-family: inherit;
+  }
+
+  .ans-body {
+    padding: 11px 13px;
+    font-size: var(--fs);
+    line-height: 1.62;
+    color: var(--text);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .ans-body h1, .ans-body h2, .ans-body h3, .ans-body h4 {
+    margin: 12px 0 5px;
+    color: var(--theme-tx);
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+  }
+  .ans-body h1:first-child, .ans-body h2:first-child, .ans-body h3:first-child { margin-top: 0; }
+  .ans-body h2 { font-size: calc(var(--fs) + 1.5px); border-bottom: 1px solid var(--border); padding-bottom: 3px; }
+  .ans-body h3 { font-size: calc(var(--fs) + 0.5px); color: var(--accent); }
+  .ans-body p { margin: 0 0 7px; }
+  .ans-body p:last-child { margin-bottom: 0; }
+  .ans-body ul, .ans-body ol { margin: 4px 0 8px; padding-left: 18px; }
+  .ans-body li { margin-bottom: 3px; }
+  .ans-body blockquote {
+    margin: 6px 0;
+    padding: 6px 10px;
+    border-left: 3px solid var(--accent-border);
+    background: var(--accent-soft);
+    border-radius: 0 5px 5px 0;
+    color: var(--sub);
+  }
+  .ans-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: calc(var(--fs) - 0.8px);
+    display: block;
+    overflow-x: auto;
+  }
+  .ans-body th, .ans-body td {
+    border: 1px solid var(--border);
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .ans-body th {
+    background: var(--theme-bar);
+    color: var(--theme-tx);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .ans-body code {
+    background: var(--chip-bg);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 0.92em;
+  }
+  .ans-body hr {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 10px 0;
+  }
+
+  /* Generating spinner state */
+  .gen-state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 11.5px;
+  }
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--accent-soft);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Manual answer editor */
+  .editor-box {
+    margin-top: 9px;
+    border: 1px solid var(--accent-border);
+    border-radius: 7px;
+    background: var(--ans-bg);
+    padding: 9px 10px;
+  }
+  .editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 11px;
+    color: var(--sub);
+    flex-wrap: wrap;
+  }
+  .editor-head strong { color: var(--accent); }
+  .editor-box textarea {
+    width: 100%;
+    min-height: 190px;
+    background: var(--page-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-family: inherit;
+    font-size: calc(var(--fs) + 0.5px);
+    line-height: 1.55;
+    resize: vertical;
+    outline: none;
+  }
+  .editor-box textarea:focus { border-color: var(--accent-border); }
+  .editor-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 7px;
+    flex-wrap: wrap;
+  }
+  .editor-hint {
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .editor-btns {
+    display: flex;
+    gap: 5px;
+  }
+
+  /* Empty state */
+  .empty-card {
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 32px 18px;
+    text-align: center;
+    color: var(--sub);
+  }
+  .empty-card h3 {
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .empty-card p {
+    margin: 0 0 14px;
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Scroll to top */
+  .to-top {
+    position: fixed;
+    right: 14px;
+    bottom: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--header);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+  }
+  .to-top.show { display: flex; }
+
+  /* =========================================================
+     HIGH-VISIBILITY SETTINGS MODAL
+     ========================================================= */
+  dialog.modal {
+    width: min(94vw, 560px);
+    max-height: 88dvh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--page-bg);
+    color: var(--text);
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.35);
+    overflow: hidden;
+  }
+  dialog.modal[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  dialog.modal::backdrop {
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(3px);
+  }
+
+  .m-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--theme-bar);
+    color: var(--theme-tx);
+    flex-shrink: 0;
+  }
+  .m-head h2 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .m-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--page-bg);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .m-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 14px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    flex-shrink: 0;
+  }
+  .m-tab {
+    appearance: none;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 11px 9px;
+    cursor: pointer;
+  }
+  .m-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .m-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tab-pane { display: none; flex-direction: column; gap: 11px; }
+  .tab-pane.active { display: flex; }
+
+  .s-card {
+    background: var(--ans-bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s-card-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .s-card-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .st-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .st-pill.on { background: var(--ok-soft); color: var(--ok); }
+  .st-pill.off { background: var(--chip-bg); color: var(--muted); }
+
+  .f-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .f-row label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--sub);
+  }
+  .f-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pw-wrap {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .s-input, .s-select {
+    width: 100%;
+    min-width: 0;
+    background: var(--page-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    outline: none;
+  }
+  .s-input:focus, .s-select:focus {
+    border-color: var(--accent-border);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .btn-eye {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--page-bg);
+    color: var(--sub);
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .f-help {
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin: 0;
+  }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .chk-row input { width: 15px; height: 15px; accent-color: var(--accent); }
+
+  .code-box {
+    background: var(--page-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--sub);
+    overflow-x: auto;
+    white-space: pre;
+    margin: 0;
+  }
+
+  .m-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    flex-shrink: 0;
+  }
+  .m-foot-right {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .m-foot .btn {
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+
+  /* Mobile responsive */
+  @media screen and (max-width: 680px) {
+    .wrap {
+      max-width: 540px;
+      padding: 8px 7px 56px;
+    }
+    .theme-sec {
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      margin-bottom: 12px;
+    }
+    .theme-hd {
+      padding: 5px 9px;
+      font-size: 11.5px;
+      margin-bottom: 6px;
+    }
+    .theme-hd .theme-meta { font-size: 10px; }
+    .cards-wrap { gap: 6px; }
+    .card { padding: 8px 9px; }
+    .f-grid { grid-template-columns: 1fr; }
+  }
+
+  @media screen and (max-width: 430px) {
+    .topbar { padding: 6px 6px 5px; }
+    .topbar-inner { gap: 4px; }
+    .site-nav a { padding: 3px 5.5px; font-size: 10px; }
+    .ctrl-right { gap: 2.5px; }
+    .row-top .btn { padding: 4px 5.5px; font-size: 10px; }
+    .chip { font-size: 10px; padding: 2.5px 8px; }
+  }
+
+  /* A4 Print Layout */
+  @page {
+    size: A4 portrait;
+    margin: 12mm 12mm;
+  }
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { background: #ffffff !important; }
+    .topbar, .banner, .summary-strip, .q-actions, .to-top, .toast, .editor-box, .ans-meta-right {
+      display: none !important;
+    }
+    .wrap { max-width: none !important; width: 100% !important; padding: 0 !important; }
+    .theme-sec {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 0 8mm !important;
+    }
+    .card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 4mm;
+    }
+  }
+</style>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <div class="row-top">
+      <div class="site-nav-slot" data-site-nav="/nav.html"></div>
+      <div class="ctrl-right">
+        <button class="btn" id="btnToggleAllAns" type="button" title="저장된 답안 모두 펼치기/접기">답안</button>
+        <button class="btn" id="btnFontMinus" type="button" title="글자 작게">A-</button>
+        <button class="btn" id="btnFontPlus" type="button" title="글자 크게">A+</button>
+        <button class="btn" id="btnPrint" type="button" title="A4 인쇄 또는 PDF 저장">🖨️</button>
+        <button class="btn" id="btnDark" type="button" title="다크 모드 전환">🌙</button>
+        <button class="btn btn-soft" id="btnSet" type="button" title="API · Firebase · 데이터 설정">⚙️</button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-lbl">종목</span>
+      <nav class="chips" id="subjectChips" aria-label="종목 선택"></nav>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-lbl">연도</span>
+      <nav class="chips" id="yearChips" aria-label="시행연도 선택"></nav>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-lbl">회차</span>
+      <nav class="chips" id="roundChips" aria-label="회차 선택"></nav>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="banner" id="dataBanner" style="display:none;">
+    <div id="dataBannerText"></div>
+    <div class="banner-actions">
+      <button class="btn btn-primary" id="btnQuickLoadJson" type="button">📂 JSON 불러오기</button>
+      <button class="btn" id="btnQuickSet" type="button">⚙️ 설정</button>
+    </div>
+  </div>
+
+  <div class="summary-strip">
+    <div id="summaryInfo">불러오는 중…</div>
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="문제 키워드 검색…" autocomplete="off">
+    </div>
+  </div>
+
+  <main id="content"></main>
+</div>
+
+<input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
+<input type="file" id="ansImportInput" accept=".json,application/json" hidden>
+<button class="to-top" id="toTop" type="button" aria-label="맨 위로">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 통합 설정 모달 -->
+<dialog class="modal" id="dSet">
+  <div class="m-head">
+    <h2>⚙️ 전공 학습 · API · 호스팅 설정</h2>
+    <button class="m-close" data-close type="button" aria-label="닫기">✕</button>
+  </div>
+
+  <div class="m-tabs" role="tablist">
+    <button class="m-tab active" data-tab="ai" type="button" role="tab">AI API</button>
+    <button class="m-tab" data-tab="cloud" type="button" role="tab">Firebase · Netlify</button>
+    <button class="m-tab" data-tab="data" type="button" role="tab">데이터 · IP계정</button>
+  </div>
+
+  <div class="m-body">
+    <!-- TAB 1: AI API -->
+    <div class="tab-pane active" id="pane-ai">
+      <div class="s-card">
+        <div class="s-card-hd">
+          <span class="s-card-title">기본 답안 생성 AI</span>
+        </div>
+        <div class="f-row">
+          <select id="setDefaultProvider" class="s-select">
+            <option value="gemini">제미나이 (Gemini API)</option>
+            <option value="claude">클로드 (Claude API)</option>
+            <option value="gpt">GPT (OpenAI API)</option>
+          </select>
+          <p class="f-help">문제 카드의 'AI 답안 작성' 버튼을 누를 때만 1문항씩 호출되어 토큰 낭비를 방지합니다. 모든 API 키는 현재 브라우저(localStorage)에만 저장됩니다.</p>
+        </div>
+      </div>
+
+      <div class="s-card">
+        <div class="s-card-hd">
+          <span class="s-card-title">Gemini API (제미나이)</span>
+          <span class="st-pill off" id="stGemini">미입력</span>
+        </div>
+        <div class="f-row">
+          <label for="setGeminiKey">Gemini API Key</label>
+          <div class="pw-wrap">
+            <input id="setGeminiKey" class="s-input" type="password" placeholder="AIzaSy..." autocomplete="off">
+            <button class="btn-eye" data-eye="setGeminiKey" type="button" title="표시/숨기기">👁️</button>
+          </div>
+        </div>
+        <div class="f-row">
+          <label for="setGeminiModel">모델</label>
+          <select id="setGeminiModel" class="s-select">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (권장 · 균형)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (고품질 · 기술사 서술형 추천)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (빠름)</option>
+            <option value="gemini-flash-latest">gemini-flash-latest (자동 최신)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="s-card">
+        <div class="s-card-hd">
+          <span class="s-card-title">Claude API (클로드)</span>
+          <span class="st-pill off" id="stClaude">미입력</span>
+        </div>
+        <div class="f-row">
+          <label for="setClaudeKey">Anthropic API Key</label>
+          <div class="pw-wrap">
+            <input id="setClaudeKey" class="s-input" type="password" placeholder="sk-ant-..." autocomplete="off">
+            <button class="btn-eye" data-eye="setClaudeKey" type="button" title="표시/숨기기">👁️</button>
+          </div>
+        </div>
+        <div class="f-row">
+          <label for="setClaudeModel">모델</label>
+          <select id="setClaudeModel" class="s-select">
+            <option value="claude-sonnet-4-20250514">claude-sonnet-4-20250514</option>
+            <option value="claude-3-7-sonnet-latest">claude-3-7-sonnet-latest</option>
+            <option value="claude-3-5-haiku-latest">claude-3-5-haiku-latest</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="s-card">
+        <div class="s-card-hd">
+          <span class="s-card-title">OpenAI API (GPT)</span>
+          <span class="st-pill off" id="stGpt">미입력</span>
+        </div>
+        <div class="f-row">
+          <label for="setGptKey">OpenAI API Key</label>
+          <div class="pw-wrap">
+            <input id="setGptKey" class="s-input" type="password" placeholder="sk-..." autocomplete="off">
+            <button class="btn-eye" data-eye="setGptKey" type="button" title="표시/숨기기">👁️</button>
+          </div>
+        </div>
+        <div class="f-row">
+          <label for="setGptModel">모델</label>
+          <select id="setGptModel" class="s-select">
+            <option value="gpt-4.1">gpt-4.1</option>
+            <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+            <option value="gpt-4o">gpt-4o</option>
+            <option value="gpt-4o-mini">gpt-4o-mini</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Firebase & Netlify -->
+    <div class="tab-pane" id="pane-cloud">
+      <div class="s-card">
+        <div class="s-card-hd">
+          <span class="s-card-title">Firebase Firestore 공유 저장소</span>
+          <span class="st-pill off" id="stFirebase">미연결</span>
+        </div>
+        <div class="f-grid">
+          <div class="f-row">
+            <label for="setFbProject">Project ID</label>
+            <input id="setFbProject" class="s-input" type="text" placeholder="happyenglish-d5bcc" autocomplete="off">
+          </div>
+          <div class="f-row">
+            <label for="setFbCol">컬렉션 이름</label>
+            <input id="setFbCol" class="s-input" type="text" placeholder="exam_answers" autocomplete="off">
+          </div>
+        </div>
+        <div class="f-row">
+          <label for="setFbApiKey">Firebase Web API Key</label>
+          <div class="pw-wrap">
+            <input id="setFbApiKey" class="s-input" type="password" placeholder="AIzaSy..." autocomplete="off">
+            <button class="btn-eye" data-eye="setFbApiKey" type="button" title="표시/숨기기">👁️</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-soft" id="btnTestFb" type="button">🔌 연결 테스트</button>
+          <button class="btn" id="btnSyncNow" type="button">☁️ 지금 동기화</button>
+          <span id="fbTestMsg" class="f-help"></span>
+        </div>
+        <p class="f-help">다른 방문자도 답안을 읽고 작성할 수 있도록 Firebase 콘솔 &gt; Firestore Database &gt; 규칙(Rules)에 아래 규칙을 추가하세요.</p>
+        <pre class="code-box" id="fbRuleCode">match /exam_answers/{docId} {
+  allow read, write: if true;
+}</pre>
+      </div>
+
+      <div class="s-card">
+        <div class="s-card-hd">
+          <span class="s-card-title">Netlify 프록시 · 호스팅 설정</span>
+        </div>
+        <label class="chk-row">
+          <input id="setUseNetlifyProxy" type="checkbox">
+          Netlify <code>_redirects</code> 프록시 사용 (Claude / GPT CORS 우회)
+        </label>
+        <div class="f-grid">
+          <div class="f-row">
+            <label for="setClaudeProxy">Claude 프록시 경로</label>
+            <input id="setClaudeProxy" class="s-input" type="text" placeholder="/cl/messages">
+          </div>
+          <div class="f-row">
+            <label for="setGptProxy">OpenAI 프록시 경로</label>
+            <input id="setGptProxy" class="s-input" type="text" placeholder="/oa/chat/completions">
+          </div>
+        </div>
+        <p class="f-help">Netlify 배포 시 루트의 <code>_redirects</code> 파일에 프록시 규칙이 있으면 브라우저 CORS 오류 없이 Claude · GPT를 호출할 수 있습니다.</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: Data & IP Account -->
+    <div class="tab-pane" id="pane-data">
+      <div class="s-card">
+        <div class="s-card-hd">
+          <span class="s-card-title">웹방문자 계정 (공인 IP)</span>
+          <span class="st-pill on" id="stIp">조회 중…</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span class="f-help"><code>https://api.ipify.org</code> 기준으로 직접 작성·수정 시 작성자로 기록됩니다.</span>
+          <button class="btn" id="btnRefreshIp" type="button">🔄 IP 다시 조회</button>
+        </div>
+      </div>
+
+      <div class="s-card">
+        <div class="s-card-hd">
+          <span class="s-card-title">기출문제 JSON 데이터 파일</span>
+        </div>
+        <div class="f-row">
+          <label for="setJsonPath">현재 종목 JSON 경로 (서버 배포용)</label>
+          <input id="setJsonPath" class="s-input" type="text" placeholder="조경기술사.json">
+          <p class="f-help">같은 폴더에 <code>조경기술사.json</code> (또는 <code>data/조경기술사.json</code>)을 올려두면 자동으로 로드됩니다. 아래 버튼으로 로컬 JSON 파일을 바로 불러와 적용할 수도 있습니다.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnLoadJsonModal" type="button">📂 로컬 JSON 불러오기</button>
+          <button class="btn" id="btnClearLocalJson" type="button">로컬 캐시 초기화</button>
+        </div>
+      </div>
+
+      <div class="s-card">
+        <div class="s-card-hd">
+          <span class="s-card-title">작성 답안 백업 / 복원</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" id="btnExportAns" type="button">💾 답안 JSON 내보내기</button>
+          <button class="btn" id="btnImportAns" type="button">📥 답안 JSON 가져오기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="m-foot">
+    <span class="f-help" id="setFootNote">키는 브라우저에 안전하게 저장됩니다.</span>
+    <div class="m-foot-right">
+      <button class="btn" data-close type="button">닫기</button>
+      <button class="btn btn-primary" id="btnSaveSettings" type="button">저장</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  /* =========================================================
+     1. 종목 레지스트리 (향후 자연환경·산림 등 추가 시 여기에 등록)
+     ========================================================= */
+  const SUBJECTS = [
+    {
+      code: 'landscape',
+      label: '조경',
+      fullName: '조경기술사',
+      enabled: true,
+      jsonCandidates: [
+        '조경기술사_updated(261218134559).json',
+        '조경기술사.json',
+        './data/조경기술사.json',
+        './data/조경기술사_updated(261218134559).json',
+        'landscape.json',
+        './data/landscape.json'
+      ]
+    },
+    {
+      code: 'nature',
+      label: '자연환경',
+      fullName: '자연환경관리기술사',
+      enabled: false,
+      jsonCandidates: [
+        '자연환경관리기술사.json',
+        './data/자연환경관리기술사.json',
+        'nature.json'
+      ]
+    },
+    {
+      code: 'forest',
+      label: '산림',
+      fullName: '산림기술사',
+      enabled: false,
+      jsonCandidates: [
+        '산림기술사.json',
+        './data/산림기술사.json',
+        'forest.json'
+      ]
+    }
+  ];
+
+  /* 기본 Firebase 공개 설정 (방문자도 별도 입력 없이 공유 답안 조회/저장 가능) */
+  const DEFAULT_CONFIG = {
+    defaultProvider: 'gemini',
+    geminiKey: '',
+    geminiModel: 'gemini-2.5-flash',
+    claudeKey: '',
+    claudeModel: 'claude-sonnet-4-20250514',
+    gptKey: '',
+    gptModel: 'gpt-4.1-mini',
+    fbProject: 'happyenglish-d5bcc',
+    fbApiKey: 'AIzaSyDOTGHThZC58HO0TAa3NFCTgRbPVdmc9r4',
+    fbCol: 'exam_answers',
+    useNetlifyProxy: false,
+    claudeProxy: '/cl/messages',
+    gptProxy: '/oa/chat/completions',
+    customJsonPaths: {}
+  };
+
+  /* JSON 파일 미연결 시 레이아웃·기능 확인용 샘플 데이터 */
+  const SAMPLE_DATA = {
+    landscape: [
+      { 출제연도: 2025, 시행회차: 135, 과목번호: 1, 문제번호: 1, 배점: 10, 문제: "도시 열섬현상(Urban Heat Island) 완화를 위한 바람길숲의 조성 유형 및 설계 시 고려사항을 설명하시오." },
+      { 출제연도: 2025, 시행회차: 135, 과목번호: 1, 문제번호: 2, 배점: 10, 문제: "저영향개발(LID) 기법 중 식생체류지(Bioretention)의 구조, 기능 및 시공 시 유의사항에 대하여 설명하시오." },
+      { 출제연도: 2025, 시행회차: 135, 과목번호: 2, 문제번호: 1, 배점: 25, 문제: "기후변화 대응을 위한 도시공원의 탄소흡수원 확충 방안과 조경설계·시공·유지관리 단계별 적용 전략을 논하시오." },
+      { 출제연도: 2024, 시행회차: 134, 과목번호: 1, 문제번호: 1, 배점: 10, 문제: "수목 이식 시 뿌리분(Root Ball)의 규격 산정 기준과 활착률 향상을 위한 양생 관리 방안을 설명하시오." }
+    ]
+  };
+
+  const LS_PREFIX = 'major_pe:';
+  const $ = (id) => document.getElementById(id);
+
+  const storage = {
+    get(k, fallback = null) {
+      try {
+        const v = localStorage.getItem(LS_PREFIX + k);
+        return v === null ? fallback : JSON.parse(v);
+      } catch { return fallback; }
+    },
+    set(k, v) {
+      try { localStorage.setItem(LS_PREFIX + k, JSON.stringify(v)); return true; }
+      catch { return false; }
+    },
+    del(k) {
+      try { localStorage.removeItem(LS_PREFIX + k); } catch {}
+    }
+  };
+
+  /* 앱 상태 */
+  let cfg = { ...DEFAULT_CONFIG, ...(storage.get('cfg', {}) || {}) };
+  // 기존 index.html의 Gemini API 키가 이미 저장되어 있으면 자동 연계
+  if (!cfg.geminiKey) {
+    try {
+      const sharedGemini = (localStorage.getItem('ytsv:key') || '').trim();
+      if (sharedGemini) cfg.geminiKey = sharedGemini;
+    } catch {}
+  }
+
+  let state = {
+    subject: 'landscape',
+    year: 'ALL',
+    round: 'ALL',
+    search: '',
+    fontSize: Number(storage.get('fs', 12.5)) || 12.5,
+    dark: Boolean(storage.get('dark', false)),
+    allExpanded: false,
+    visitorIp: '',
+    usingSample: false,
+    dataSourceLabel: '',
+    dataUpdatedAt: '',
+    pageLimit: 80,
+    questionsBySubject: {},
+    answers: storage.get('answers', {}) || {},
+    openAnswers: new Set(),
+    editingIds: new Set(),
+    generatingIds: new Set(),
+    selectedVersion: {}
+  };
+
+  /* =========================================================
+     2. 유틸리티 & 토스트 & 공인 IP 조회 (api.ipify.org)
+     ========================================================= */
+  let toastTimer = null;
+  function showToast(msg, ms = 2600) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  function escHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function fmtDate(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  async function fetchVisitorIp(force = false) {
+    if (state.visitorIp && !force) return state.visitorIp;
+    $('stIp').textContent = '조회 중…';
+    try {
+      const r = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+      if (r.ok) {
+        const d = await r.json();
+        if (d && d.ip) state.visitorIp = d.ip.trim();
+      }
+    } catch {}
+    if (!state.visitorIp) {
+      try {
+        const r2 = await fetch('https://api.ipify.org', { cache: 'no-store' });
+        if (r2.ok) state.visitorIp = (await r2.text()).trim();
+      } catch {}
+    }
+    $('stIp').textContent = state.visitorIp || '조회 실패(오프라인)';
+    return state.visitorIp || 'IP미확인';
+  }
+
+  /* =========================================================
+     3. 경량 마크다운 렌더러 (기술사 표/제목/목록 지원)
+     ========================================================= */
+  function renderMarkdown(md) {
+    const text = String(md || '').replace(/\r\n/g, '\n').trim();
+    if (!text) return '';
+
+    const inline = (s) => escHtml(s)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+    const lines = text.split('\n');
+    let html = '';
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (!trimmed) { i++; continue; }
+
+      if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
+        html += '<hr>';
+        i++;
+        continue;
+      }
+
+      // Headings
+      const hm = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      if (hm) {
+        const lvl = hm[1].length;
+        html += `<h${lvl}>${inline(hm[2])}</h${lvl}>`;
+        i++;
+        continue;
+      }
+
+      // Blockquote
+      if (trimmed.startsWith('>')) {
+        const qs = [];
+        while (i < lines.length && lines[i].trim().startsWith('>')) {
+          qs.push(inline(lines[i].trim().replace(/^>\s?/, '')));
+          i++;
+        }
+        html += `<blockquote>${qs.join('<br>')}</blockquote>`;
+        continue;
+      }
+
+      // Markdown table
+      if (trimmed.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1].trim())) {
+        const parseRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        const headers = parseRow(lines[i]);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim().includes('|')) {
+          rows.push(parseRow(lines[i]));
+          i++;
+        }
+        html += '<table><thead><tr>' + headers.map((h) => `<th>${inline(h)}</th>`).join('') + '</tr></thead><tbody>';
+        rows.forEach((row) => {
+          html += '<tr>' + headers.map((_, idx) => `<td>${inline(row[idx] || '')}</td>`).join('') + '</tr>';
+        });
+        html += '</tbody></table>';
+        continue;
+      }
+
+      // Unordered list
+      if (/^[-*•]\s+/.test(trimmed)) {
+        html += '<ul>';
+        while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+          html += `<li>${inline(lines[i].trim().replace(/^[-*•]\s+/, ''))}</li>`;
+          i++;
+        }
+        html += '</ul>';
+        continue;
+      }
+
+      // Ordered list
+      if (/^\d+[.)]\s+/.test(trimmed)) {
+        html += '<ol>';
+        while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
+          html += `<li>${inline(lines[i].trim().replace(/^\d+[.)]\s+/, ''))}</li>`;
+          i++;
+        }
+        html += '</ol>';
+        continue;
+      }
+
+      // Paragraph
+      const para = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() &&
+        !/^(#{1,4}\s|>|[-*•]\s|\d+[.)]\s|---+$|\*\*\*+$)/.test(lines[i].trim()) &&
+        !(lines[i].trim().includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1].trim()))
+      ) {
+        para.push(inline(lines[i].trim()));
+        i++;
+      }
+      html += `<p>${para.join('<br>')}</p>`;
+    }
+    return html;
+  }
+
+  /* =========================================================
+     4. JSON 데이터 정규화 & 로드 (배열 / 시트 래핑 / 영문키 호환)
+     ========================================================= */
+  function extractRecords(raw, subjectObj) {
+    let arr = [];
+    let updatedAt = '';
+    if (Array.isArray(raw)) {
+      arr = raw;
+    } else if (raw && typeof raw === 'object') {
+      if (raw.updated_at) updatedAt = String(raw.updated_at);
+      const preferredKeys = ['questions', subjectObj.fullName, subjectObj.label, subjectObj.code, 'data', 'items', 'records'];
+      for (const k of preferredKeys) {
+        if (Array.isArray(raw[k])) { arr = raw[k]; break; }
+      }
+      if (!arr.length) {
+        const firstArr = Object.values(raw).find((v) => Array.isArray(v));
+        if (firstArr) arr = firstArr;
+      }
+    }
+
+    const toInt = (v, fb = 0) => {
+      if (v === null || v === undefined || v === '') return fb;
+      const m = String(v).match(/\d+/);
+      return m ? Number(m[0]) : fb;
+    };
+
+    const seen = new Map();
+    const items = arr
+      .map((item, idx) => {
+        if (!item || typeof item !== 'object') return null;
+        const year = toInt(item['출제연도'] ?? item['시행연도'] ?? item['연도'] ?? item.year, 0);
+        const round = toInt(item['시행회차'] ?? item['회차'] ?? item.round ?? item.session, 0);
+        // JSON 스키마: subject 필드가 교시(1~4)를 의미
+        const period = toInt(item['과목번호'] ?? item['교시'] ?? item.subject ?? item.period ?? item.subject_no, 1);
+        const qNo = toInt(item['문제번호'] ?? item['번호'] ?? item.question_no ?? item.no, idx + 1);
+        const rawScore = item['배점'] ?? item.score ?? item.points;
+        const score = (rawScore === null || rawScore === undefined || rawScore === '') ? null : toInt(rawScore, null);
+        const text = String(item['문제'] ?? item['문제내용'] ?? item.question ?? item.text ?? '').trim();
+        const hasImage = Boolean(item.has_image ?? item.hasImage ?? false);
+        if (!text) return null;
+
+        // 동일 연도·회차·교시·문제번호 중복(구 기출 PDF 파싱분 등) 시 고유 ID 부여
+        const baseId = `${subjectObj.code}_${year}_${round}_${period}_${qNo}`;
+        const seq = (seen.get(baseId) || 0) + 1;
+        seen.set(baseId, seq);
+        const id = seq === 1 ? baseId : `${baseId}_${seq}`;
+        return { id, subject: subjectObj.code, year, round, period, qNo, score, text, hasImage, order: idx };
+      })
+      .filter(Boolean)
+      .sort((a, b) => (b.year - a.year) || (b.round - a.round) || (a.period - b.period) || (a.qNo - b.qNo) || (a.order - b.order));
+
+    return { items, updatedAt };
+  }
+
+  function selectDefaultYear(items) {
+    if (!items || !items.length) { state.year = 'ALL'; state.round = 'ALL'; return; }
+    const years = [...new Set(items.map((q) => q.year).filter(Boolean))].sort((a, b) => b - a);
+    // 1,000문항 이상 대용량 기출 로딩 시 최신 출제연도를 기본 선택해 빠른 렌더링 보장
+    state.year = years.length ? String(years[0]) : 'ALL';
+    state.round = 'ALL';
+    state.pageLimit = 80;
+  }
+
+  async function loadSubjectData(subjectCode) {
+    const subj = SUBJECTS.find((s) => s.code === subjectCode) || SUBJECTS[0];
+    state.usingSample = false;
+    state.dataSourceLabel = '';
+    state.dataUpdatedAt = '';
+
+    // 1) 로컬 브라우저에 직접 불러와 캐시한 JSON이 있으면 우선 사용
+    const cached = storage.get('json:' + subjectCode, null);
+    if (cached && Array.isArray(cached.items) && cached.items.length) {
+      state.questionsBySubject[subjectCode] = cached.items;
+      state.dataSourceLabel = `로컬 파일: ${cached.fileName || subjectCode + '.json'}`;
+      state.dataUpdatedAt = cached.updatedAt || '';
+      selectDefaultYear(cached.items);
+      return;
+    }
+
+    // 2) 서버(Netlify/GitHub) 경로 후보에서 fetch 시도
+    const customPath = (cfg.customJsonPaths && cfg.customJsonPaths[subjectCode] || '').trim();
+    const candidates = [
+      ...(customPath ? [customPath] : []),
+      ...subj.jsonCandidates
+    ];
+
+    for (const path of candidates) {
+      try {
+        const res = await fetch(encodeURI(path), { cache: 'no-cache' });
+        if (!res.ok) continue;
+        const raw = await res.json();
+        const { items, updatedAt } = extractRecords(raw, subj);
+        if (items.length) {
+          state.questionsBySubject[subjectCode] = items;
+          state.dataSourceLabel = path;
+          state.dataUpdatedAt = updatedAt;
+          subj.enabled = true;
+          selectDefaultYear(items);
+          return;
+        }
+      } catch {}
+    }
+
+    // 3) 파일이 없을 때 조경은 샘플 데이터 폴백, 타 종목은 빈 목록
+    if (SAMPLE_DATA[subjectCode]) {
+      const { items } = extractRecords(SAMPLE_DATA[subjectCode], subj);
+      state.questionsBySubject[subjectCode] = items;
+      state.usingSample = true;
+      state.dataSourceLabel = '미리보기 샘플 데이터';
+      state.year = 'ALL';
+      state.round = 'ALL';
+    } else {
+      state.questionsBySubject[subjectCode] = [];
+      state.dataSourceLabel = '등록된 기출 JSON 없음';
+      state.year = 'ALL';
+      state.round = 'ALL';
+    }
+  }
+
+  /* =========================================================
+     5. Firebase Firestore REST API (공유 답안 저장/조회)
+     ========================================================= */
+  function fbBaseUrl() {
+    const proj = (cfg.fbProject || '').trim();
+    const col = (cfg.fbCol || 'exam_answers').trim();
+    if (!proj || !col) return '';
+    return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(proj)}/databases/(default)/documents/${encodeURIComponent(col)}`;
+  }
+
+  function fbQuerySuffix() {
+    const key = (cfg.fbApiKey || '').trim();
+    return key ? `?key=${encodeURIComponent(key)}` : '';
+  }
+
+  function decodeFbDoc(doc) {
+    try {
+      const f = doc.fields || {};
+      const data = JSON.parse(f.json.stringValue);
+      const docId = doc.name.split('/').pop();
+      return { docId, data };
+    } catch { return null; }
+  }
+
+  async function syncFromCloud(silent = true) {
+    const base = fbBaseUrl();
+    if (!base) {
+      $('stFirebase').textContent = '미설정';
+      $('stFirebase').className = 'st-pill off';
+      return false;
+    }
+    try {
+      let pageToken = '';
+      let count = 0;
+      do {
+        const sep = fbQuerySuffix() ? '&' : '?';
+        const url = `${base}${fbQuerySuffix()}${sep}pageSize=200${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
+        const r = await fetch(url);
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          throw new Error((err.error && err.error.message) || `HTTP ${r.status}`);
+        }
+        const d = await r.json();
+        (d.documents || []).forEach((doc) => {
+          const parsed = decodeFbDoc(doc);
+          if (!parsed || !parsed.data) return;
+          const local = state.answers[parsed.docId];
+          if (!local || (parsed.data.updatedAt || 0) >= (local.updatedAt || 0)) {
+            state.answers[parsed.docId] = { ...parsed.data, synced: true };
+          }
+          count++;
+        });
+        pageToken = d.nextPageToken || '';
+      } while (pageToken);
+
+      storage.set('answers', state.answers);
+      $('stFirebase').textContent = `연결됨 (${count}건)`;
+      $('stFirebase').className = 'st-pill on';
+      if (!silent) showToast(`공유 답안 ${count}건을 동기화했습니다.`);
+      renderList();
+      return true;
+    } catch (e) {
+      $('stFirebase').textContent = '연결 확인 필요';
+      $('stFirebase').className = 'st-pill off';
+      if (!silent) showToast(`Firebase 조회 실패: ${e.message}`);
+      return false;
+    }
+  }
+
+  async function saveAnswerToCloud(qId, record) {
+    const base = fbBaseUrl();
+    if (!base) return { ok: false, reason: 'Firebase 미설정' };
+    try {
+      const payload = {
+        fields: {
+          json: { stringValue: JSON.stringify({ ...record, synced: undefined }) },
+          updatedAt: { integerValue: String(record.updatedAt) }
+        }
+      };
+      const r = await fetch(`${base}/${encodeURIComponent(qId)}${fbQuerySuffix()}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        throw new Error((err.error && err.error.message) || `HTTP ${r.status}`);
+      }
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, reason: e.message };
+    }
+  }
+
+  async function persistAnswer(qId, newEntry) {
+    const existing = state.answers[qId];
+    const history = existing
+      ? [
+          ...(Array.isArray(existing.history) ? existing.history : []),
+          {
+            content: existing.content,
+            authorType: existing.authorType,
+            authorLabel: existing.authorLabel,
+            model: existing.model || '',
+            updatedAt: existing.updatedAt
+          }
+        ].slice(-4)
+      : [];
+
+    const record = {
+      ...newEntry,
+      updatedAt: Date.now(),
+      history,
+      synced: false
+    };
+
+    state.answers[qId] = record;
+    state.selectedVersion[qId] = 'latest';
+    state.openAnswers.add(qId);
+    storage.set('answers', state.answers);
+    renderList();
+
+    const cloudRes = await saveAnswerToCloud(qId, record);
+    if (cloudRes.ok) {
+      state.answers[qId].synced = true;
+      storage.set('answers', state.answers);
+      showToast('답안이 공유 저장소(Firebase)에 저장되었습니다.');
+    } else {
+      showToast(`로컬에 저장됨 (공유 저장 실패: ${cloudRes.reason})`, 3600);
+    }
+    renderList();
+  }
+
+  /* =========================================================
+     6. AI API 호출 (Gemini / Claude / OpenAI GPT)
+     ========================================================= */
+  function buildExamPrompt(q, subjObj) {
+    const hasScore = q.score !== null && q.score !== undefined;
+    const isShort = hasScore ? (q.period === 1 || q.score <= 15) : (q.text.length < 45);
+    const scoreText = hasScore ? `${q.score}점` : '배점 미표기';
+    const formatGuide = !hasScore
+      ? [
+          '배점 표기가 없는 기출문제입니다. 용어 설명형이면 단답형(10점, 1페이지 분량)으로, 논술·비교·방안 제시형이면 서술형(25점, 2.5~3페이지 분량) 기준에 맞춰 기술사 표준 답안을 작성하세요.',
+          '구성: 1. 개요 → 2. 핵심 내용/비교(마크다운 표 포함) → 3. 설계·시공·유지관리 실무 적용 및 관련 법규·KDS/KCS 기준 → 4. 결론.'
+        ].join('\n')
+      : isShort
+        ? [
+            `배점 ${q.score}점(단답형) 기준에 맞춰 1페이지 내외의 핵심 요약 답안으로 작성하세요.`,
+            '구성: 1. 개요(정의 및 의의) → 2. 핵심 내용(특징·분류·구조·기준을 마크다운 표 또는 항목으로 정리) → 3. 실무 적용 및 결론(시공·설계 유의사항).'
+          ].join('\n')
+        : [
+            `배점 ${q.score}점(서술형) 기준에 맞춰 2.5~3페이지 분량의 충실한 기술사 표준 답안으로 작성하세요.`,
+            '구성: 1. 개요 → 2. 현황 및 문제점(또는 이론적 배경) → 3. 핵심 대책 및 공법·기준 비교(마크다운 표 포함) → 4. 설계·시공·유지관리 실무 적용 및 관련 법규·KDS/KCS 기준 → 5. 결론 및 제언.'
+          ].join('\n');
+
+    return [
+      `당신은 대한민국 국가기술자격 '${subjObj.fullName}' 출제·채점위원급 수석 전문가입니다.`,
+      `아래 기출문제에 대해 실제 기술사 답안지 채점 기준에 부합하는 고득점 모범답안을 한국어 마크다운으로 작성하세요.`,
+      formatGuide,
+      '불필요한 인사말이나 서론 없이 바로 "1. 개요"부터 본문을 시작하세요.',
+      '',
+      `[출제 정보] ${subjObj.fullName} / ${q.year}년 제${q.round}회 / ${q.period}교시 ${q.qNo}번 (${scoreText})`,
+      `[문제] ${q.text}`
+    ].join('\n');
+  }
+
+  async function callGemini(prompt) {
+    const key = (cfg.geminiKey || '').trim();
+    if (!key) throw new Error('설정(⚙️)에서 Gemini API 키를 먼저 입력해 주세요.');
+    const preferred = cfg.geminiModel || 'gemini-2.5-flash';
+    const fallbacks = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
+    const models = [preferred, ...fallbacks.filter((m) => m !== preferred)];
+    let lastErr = null;
+
+    for (const model of models) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.4 }
+            })
+          }
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = (data.error && data.error.message) || `HTTP ${res.status}`;
+          const err = Object.assign(new Error(msg), { status: res.status });
+          if (res.status === 400 || res.status === 401 || res.status === 403) throw err;
+          lastErr = err;
+          continue;
+        }
+        const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        const text = parts.filter((p) => !p.thought).map((p) => p.text || '').join('').trim();
+        if (!text) throw new Error('응답 내용이 비어 있습니다.');
+        return { text, model };
+      } catch (e) {
+        lastErr = e;
+        if (e.status === 400 || e.status === 401 || e.status === 403) throw e;
+      }
+    }
+    throw lastErr || new Error('Gemini API 호출에 실패했습니다.');
+  }
+
+  async function callClaude(prompt) {
+    const key = (cfg.claudeKey || '').trim();
+    if (!key) throw new Error('설정(⚙️)에서 Claude API 키를 먼저 입력해 주세요.');
+    const model = cfg.claudeModel || 'claude-sonnet-4-20250514';
+    const url = cfg.useNetlifyProxy
+      ? (cfg.claudeProxy || '/cl/messages')
+      : 'https://api.anthropic.com/v1/messages';
+
+    const headers = {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01'
+    };
+    if (!cfg.useNetlifyProxy) headers['anthropic-dangerous-direct-browser-access'] = 'true';
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model,
+        max_tokens: 4096,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+    const text = (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
+    if (!text) throw new Error('Claude 응답이 비어 있습니다.');
+    return { text, model };
+  }
+
+  async function callGpt(prompt) {
+    const key = (cfg.gptKey || '').trim();
+    if (!key) throw new Error('설정(⚙️)에서 OpenAI API 키를 먼저 입력해 주세요.');
+    const model = cfg.gptModel || 'gpt-4.1-mini';
+    const url = cfg.useNetlifyProxy
+      ? (cfg.gptProxy || '/oa/chat/completions')
+      : 'https://api.openai.com/v1/chat/completions';
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${key}`
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.4,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+    const text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim();
+    if (!text) throw new Error('GPT 응답이 비어 있습니다.');
+    return { text, model };
+  }
+
+  const PROVIDER_NAMES = { gemini: '제미나이', claude: '클로드', gpt: 'GPT' };
+
+  async function generateAnswer(q, provider) {
+    if (state.generatingIds.has(q.id)) return;
+    const subjObj = SUBJECTS.find((s) => s.code === q.subject) || SUBJECTS[0];
+    const p = provider || cfg.defaultProvider || 'gemini';
+
+    state.generatingIds.add(q.id);
+    state.editingIds.delete(q.id);
+    state.openAnswers.add(q.id);
+    renderList();
+
+    try {
+      const prompt = buildExamPrompt(q, subjObj);
+      let result;
+      if (p === 'claude') result = await callClaude(prompt);
+      else if (p === 'gpt') result = await callGpt(prompt);
+      else result = await callGemini(prompt);
+
+      state.generatingIds.delete(q.id);
+      await persistAnswer(q.id, {
+        content: result.text,
+        authorType: p,
+        authorLabel: PROVIDER_NAMES[p] || p,
+        model: result.model
+      });
+    } catch (e) {
+      state.generatingIds.delete(q.id);
+      renderList();
+      showToast(`답안 생성 실패: ${e.message}`, 4200);
+      if (/키를 먼저/.test(e.message)) openSettings('ai');
+    }
+  }
+
+  /* =========================================================
+     7. 렌더링 (종목 · 시행연도 · 회차 칩 & 문제 카드)
+     ========================================================= */
+  function currentQuestions() {
+    return state.questionsBySubject[state.subject] || [];
+  }
+
+  function renderNavChips() {
+    const allQ = currentQuestions();
+
+    // 1) 종목 칩
+    const subjBox = $('subjectChips');
+    subjBox.replaceChildren();
+    SUBJECTS.forEach((s) => {
+      const hasData = (state.questionsBySubject[s.code] || []).length > 0;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (state.subject === s.code ? ' active' : '') + (!s.enabled && !hasData ? ' soon' : '');
+      b.textContent = s.label + (!s.enabled && !hasData ? ' (예정)' : '');
+      b.title = s.fullName;
+      b.onclick = async () => {
+        if (state.subject === s.code) return;
+        state.subject = s.code;
+        state.year = 'ALL';
+        state.round = 'ALL';
+        await loadSubjectData(s.code);
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+      subjBox.append(b);
+    });
+
+    // 2) 시행연도 칩
+    const years = [...new Set(allQ.map((q) => q.year).filter(Boolean))].sort((a, b) => b - a);
+    if (state.year !== 'ALL' && !years.includes(Number(state.year))) state.year = 'ALL';
+    const yearBox = $('yearChips');
+    yearBox.replaceChildren();
+    const mkChip = (box, label, active, onClick) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (active ? ' active' : '');
+      b.textContent = label;
+      b.onclick = onClick;
+      box.append(b);
+    };
+    mkChip(yearBox, '전체', state.year === 'ALL', () => {
+      state.year = 'ALL';
+      state.round = 'ALL';
+      state.pageLimit = 80;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    years.forEach((y) => {
+      mkChip(yearBox, `${y}년`, String(state.year) === String(y), () => {
+        state.year = String(y);
+        state.round = 'ALL';
+        state.pageLimit = 80;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    });
+
+    // 3) 시행회차 칩 (선택된 연도 반영)
+    const yearFiltered = state.year === 'ALL' ? allQ : allQ.filter((q) => String(q.year) === String(state.year));
+    const rounds = [...new Set(yearFiltered.map((q) => q.round).filter(Boolean))].sort((a, b) => b - a);
+    if (state.round !== 'ALL' && !rounds.includes(Number(state.round))) state.round = 'ALL';
+    const roundBox = $('roundChips');
+    roundBox.replaceChildren();
+    mkChip(roundBox, '전체', state.round === 'ALL', () => {
+      state.round = 'ALL';
+      state.pageLimit = 80;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    rounds.forEach((r) => {
+      mkChip(roundBox, `${r}회`, String(state.round) === String(r), () => {
+        state.round = String(r);
+        state.pageLimit = 80;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    });
+  }
+
+  function renderBanner() {
+    const banner = $('dataBanner');
+    const subj = SUBJECTS.find((s) => s.code === state.subject) || SUBJECTS[0];
+    if (state.usingSample) {
+      banner.style.display = 'flex';
+      $('dataBannerText').innerHTML =
+        `<strong>안내:</strong> <code>${escHtml(subj.jsonCandidates[0])}</code> 파일이 아직 연결되지 않아 샘플 4문항을 표시 중입니다. 기출 JSON 파일을 같은 폴더에 올리거나 바로 불러와 주세요.`;
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  function authorDisplayText(ans) {
+    if (!ans) return '';
+    if (ans.authorType === 'visitor') {
+      return `웹방문자 (${ans.authorLabel || 'IP미확인'})`;
+    }
+    const base = ans.authorLabel || PROVIDER_NAMES[ans.authorType] || 'AI';
+    return ans.model ? `${base} · ${ans.model}` : base;
+  }
+
+  function authorShortBadge(ans) {
+    if (!ans) return '';
+    if (ans.authorType === 'visitor') return `✍️ ${ans.authorLabel || '웹방문자'}`;
+    return `✨ ${ans.authorLabel || PROVIDER_NAMES[ans.authorType] || 'AI'}`;
+  }
+
+  function renderList() {
+    const subj = SUBJECTS.find((s) => s.code === state.subject) || SUBJECTS[0];
+    const allQ = currentQuestions();
+    const kw = state.search.trim().toLowerCase();
+
+    // 키워드 입력 시 전체 연도·회차에서 즉시 검색 (연도 미선택 번거로움 해소)
+    const filtered = allQ.filter((q) => {
+      if (kw) {
+        return q.text.toLowerCase().includes(kw) || String(q.year).includes(kw) || `${q.round}회`.includes(kw);
+      }
+      if (state.year !== 'ALL' && String(q.year) !== String(state.year)) return false;
+      if (state.round !== 'ALL' && String(q.round) !== String(state.round)) return false;
+      return true;
+    });
+
+    const answeredCount = filtered.filter((q) => !!state.answers[q.id]).length;
+    const totalAll = allQ.length;
+    const visible = filtered.slice(0, state.pageLimit);
+    $('summaryInfo').innerHTML =
+      `<b>${escHtml(subj.fullName)}</b> (총 ${totalAll.toLocaleString()}문항) · ` +
+      (kw ? `전체 검색 결과 <b>${filtered.length}</b>문항` : `표시 <b>${filtered.length}</b>문항`) +
+      ` · 답안 <b>${answeredCount}</b>건` +
+      (state.dataUpdatedAt ? ` · 기준 ${escHtml(state.dataUpdatedAt.slice(0, 10))}` : '');
+
+    const main = $('content');
+    main.replaceChildren();
+
+    if (!filtered.length) {
+      const box = document.createElement('div');
+      box.className = 'empty-card';
+      box.innerHTML = allQ.length
+        ? `<h3>검색 결과가 없습니다</h3><p>다른 연도·회차를 선택하거나 검색어를 지워 보세요.</p>`
+        : `<h3>${escHtml(subj.fullName)} 기출 데이터가 아직 없습니다</h3>
+           <p>같은 폴더에 <code>${escHtml(subj.jsonCandidates[0])}</code> 파일을 추가하거나,<br>아래 버튼으로 기출 JSON 파일을 불러오면 바로 학습할 수 있습니다.</p>
+           <button class="btn btn-primary" type="button" id="btnEmptyLoad">📂 JSON 파일 불러오기</button>`;
+      main.append(box);
+      const b = $('btnEmptyLoad');
+      if (b) b.onclick = () => $('jsonFileInput').click();
+      return;
+    }
+
+    // Group visible items by Year + Round + Period
+    const groups = new Map();
+    visible.forEach((q) => {
+      const gk = `${q.year}_${q.round}_${q.period}`;
+      if (!groups.has(gk)) groups.set(gk, { year: q.year, round: q.round, period: q.period, items: [] });
+      groups.get(gk).items.push(q);
+    });
+
+    const frag = document.createDocumentFragment();
+    groups.forEach((g) => {
+      const sec = document.createElement('section');
+      sec.className = 'theme-sec';
+
+      const hd = document.createElement('div');
+      hd.className = 'theme-hd';
+      const periodType = g.period === 1 ? '단답형' : '서술형';
+      hd.innerHTML = `<span>${g.year}년 제${g.round}회 · ${g.period}교시 (${periodType})</span><span class="theme-meta">${g.items.length}문항</span>`;
+      sec.append(hd);
+
+      const cardsWrap = document.createElement('div');
+      cardsWrap.className = 'cards-wrap';
+
+      g.items.forEach((q) => {
+        const ans = state.answers[q.id];
+        const isGenerating = state.generatingIds.has(q.id);
+        const isEditing = state.editingIds.has(q.id);
+        const isOpen = state.allExpanded || state.openAnswers.has(q.id) || isGenerating;
+
+        const card = document.createElement('article');
+        card.className = 'card' + (ans ? ' has-ans' : '');
+
+        // Card header
+        const cHead = document.createElement('div');
+        cHead.className = 'c-head';
+        const left = document.createElement('div');
+        left.className = 'c-head-left';
+        const scoreBadge = q.score !== null && q.score !== undefined ? `${q.score}점` : '배점 미표기';
+        left.innerHTML =
+          `<span class="c-num">${q.period}-${q.qNo}번</span>` +
+          `<span class="c-score">${scoreBadge}</span>` +
+          (q.hasImage ? `<span class="c-img" title="원본 시험지에 도면/그림이 포함된 문항">🖼️ 그림 포함</span>` : '');
+
+        if (ans) {
+          const ab = document.createElement('span');
+          ab.className = 'badge-author';
+          ab.textContent = `${authorShortBadge(ans)} · ${isOpen ? '접기' : '답안 보기'}`;
+          ab.onclick = () => {
+            if (state.openAnswers.has(q.id)) state.openAnswers.delete(q.id);
+            else state.openAnswers.add(q.id);
+            renderList();
+          };
+          left.append(ab);
+        }
+        cHead.append(left);
+        card.append(cHead);
+
+        // Question text
+        const qEl = document.createElement('div');
+        qEl.className = 'q-text';
+        qEl.textContent = q.text;
+        card.append(qEl);
+
+        // Action buttons
+        const acts = document.createElement('div');
+        acts.className = 'q-actions';
+
+        if (ans) {
+          const btnToggle = document.createElement('button');
+          btnToggle.type = 'button';
+          btnToggle.className = 'btn';
+          btnToggle.textContent = isOpen ? '답안 숨기기' : '답안 보기';
+          btnToggle.onclick = () => {
+            if (state.allExpanded) state.allExpanded = false;
+            if (state.openAnswers.has(q.id)) state.openAnswers.delete(q.id);
+            else state.openAnswers.add(q.id);
+            renderList();
+          };
+          acts.append(btnToggle);
+        }
+
+        const sel = document.createElement('select');
+        sel.className = 'ai-select';
+        sel.title = '답안 생성 AI 선택';
+        [
+          ['gemini', '제미나이'],
+          ['claude', '클로드'],
+          ['gpt', 'GPT']
+        ].forEach(([val, lbl]) => {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = lbl;
+          if ((cfg.defaultProvider || 'gemini') === val) opt.selected = true;
+          sel.append(opt);
+        });
+        acts.append(sel);
+
+        const btnAi = document.createElement('button');
+        btnAi.type = 'button';
+        btnAi.className = ans ? 'btn btn-soft' : 'btn btn-primary';
+        btnAi.disabled = isGenerating;
+        btnAi.textContent = isGenerating ? '작성 중…' : (ans ? '🔄 AI 다시 작성' : '✨ AI 답안 작성');
+        btnAi.onclick = () => generateAnswer(q, sel.value);
+        acts.append(btnAi);
+
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'btn';
+        btnEdit.textContent = ans ? '✍️ 직접 수정' : '✍️ 직접 작성';
+        btnEdit.onclick = async () => {
+          await fetchVisitorIp();
+          if (state.editingIds.has(q.id)) state.editingIds.delete(q.id);
+          else {
+            state.editingIds.add(q.id);
+            state.openAnswers.add(q.id);
+          }
+          renderList();
+        };
+        acts.append(btnEdit);
+
+        card.append(acts);
+
+        // Generating indicator
+        if (isGenerating) {
+          const gBox = document.createElement('div');
+          gBox.className = 'ans-wrap';
+          gBox.innerHTML = `<div class="gen-state"><span class="spinner"></span><span>AI가 기술사 모범답안을 작성하고 있습니다…</span></div>`;
+          card.append(gBox);
+        }
+
+        // Answer viewer
+        if (ans && isOpen && !isEditing && !isGenerating) {
+          const verKey = state.selectedVersion[q.id] || 'latest';
+          const history = Array.isArray(ans.history) ? ans.history : [];
+          const activeVer = verKey === 'latest' ? ans : (history[Number(verKey)] || ans);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'ans-wrap';
+
+          const meta = document.createElement('div');
+          meta.className = 'ans-meta';
+
+          const mLeft = document.createElement('div');
+          mLeft.className = 'ans-meta-left';
+          mLeft.innerHTML =
+            `<span class="author-pill">작성자: ${escHtml(authorDisplayText(activeVer))}</span>` +
+            `<span class="ans-time">${escHtml(fmtDate(activeVer.updatedAt))}</span>` +
+            (verKey === 'latest'
+              ? `<span class="sync-pill ${ans.synced ? 'cloud' : 'local'}">${ans.synced ? '☁️ 공유됨' : '💾 로컬'}</span>`
+              : `<span class="sync-pill local">이전 버전</span>`);
+
+          const mRight = document.createElement('div');
+          mRight.className = 'ans-meta-right';
+
+          if (history.length > 0) {
+            const vSel = document.createElement('select');
+            vSel.className = 'ver-select';
+            vSel.title = '작성 이력 선택';
+            const optLatest = document.createElement('option');
+            optLatest.value = 'latest';
+            optLatest.textContent = `최신 (${ans.authorLabel || '답안'})`;
+            if (verKey === 'latest') optLatest.selected = true;
+            vSel.append(optLatest);
+
+            history.slice().reverse().forEach((h, revIdx) => {
+              const realIdx = history.length - 1 - revIdx;
+              const o = document.createElement('option');
+              o.value = String(realIdx);
+              o.textContent = `이전 #${realIdx + 1} (${h.authorLabel || '답안'})`;
+              if (verKey === String(realIdx)) o.selected = true;
+              vSel.append(o);
+            });
+            vSel.onchange = () => {
+              state.selectedVersion[q.id] = vSel.value;
+              renderList();
+            };
+            mRight.append(vSel);
+          }
+
+          const btnCopy = document.createElement('button');
+          btnCopy.type = 'button';
+          btnCopy.className = 'btn';
+          btnCopy.textContent = '복사';
+          btnCopy.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(activeVer.content || '');
+              showToast('답안을 클립보드에 복사했습니다.');
+            } catch {
+              showToast('복사에 실패했습니다.');
+            }
+          };
+          mRight.append(btnCopy);
+
+          meta.append(mLeft, mRight);
+          wrap.append(meta);
+
+          const body = document.createElement('div');
+          body.className = 'ans-body';
+          body.innerHTML = renderMarkdown(activeVer.content);
+          wrap.append(body);
+
+          card.append(wrap);
+        }
+
+        // Manual editor
+        if (isEditing) {
+          const ed = document.createElement('div');
+          ed.className = 'editor-box';
+          const ipLabel = state.visitorIp || 'IP 조회 중…';
+
+          ed.innerHTML = `
+            <div class="editor-head">
+              <span>직접 답안 작성 / 수정</span>
+              <span>작성자 계정: <strong>웹방문자 (${escHtml(ipLabel)})</strong></span>
+            </div>
+          `;
+          const ta = document.createElement('textarea');
+          ta.placeholder = '1. 개요\n- 핵심 개념을 정리하세요.\n\n2. 주요 내용\n| 구분 | 내용 |\n|---|---|\n| 항목1 | 설명 |\n\n3. 결론';
+          ta.value = ans ? ans.content : '';
+          ed.append(ta);
+
+          const foot = document.createElement('div');
+          foot.className = 'editor-foot';
+          foot.innerHTML = `<span class="editor-hint">마크다운(제목 ##, 굵게 **, 표 |)을 지원합니다.</span>`;
+          const btns = document.createElement('div');
+          btns.className = 'editor-btns';
+
+          const bCancel = document.createElement('button');
+          bCancel.type = 'button';
+          bCancel.className = 'btn';
+          bCancel.textContent = '취소';
+          bCancel.onclick = () => {
+            state.editingIds.delete(q.id);
+            renderList();
+          };
+
+          const bSave = document.createElement('button');
+          bSave.type = 'button';
+          bSave.className = 'btn btn-primary';
+          bSave.textContent = '💾 저장 (공유)';
+          bSave.onclick = async () => {
+            const val = ta.value.trim();
+            if (!val) return showToast('답안 내용을 입력해 주세요.');
+            const ip = await fetchVisitorIp();
+            state.editingIds.delete(q.id);
+            await persistAnswer(q.id, {
+              content: val,
+              authorType: 'visitor',
+              authorLabel: ip,
+              model: ''
+            });
+          };
+
+          btns.append(bCancel, bSave);
+          foot.append(btns);
+          ed.append(foot);
+          card.append(ed);
+        }
+
+        cardsWrap.append(card);
+      });
+
+      sec.append(cardsWrap);
+      frag.append(sec);
+    });
+
+    if (filtered.length > visible.length) {
+      const rem = filtered.length - visible.length;
+      const moreWrap = document.createElement('div');
+      moreWrap.className = 'load-more-wrap';
+      const btnMore = document.createElement('button');
+      btnMore.type = 'button';
+      btnMore.className = 'btn btn-soft';
+      btnMore.textContent = `더 보기 (+${Math.min(80, rem)}문항 / 남은 ${rem}문항)`;
+      btnMore.onclick = () => {
+        state.pageLimit += 80;
+        renderList();
+      };
+      moreWrap.append(btnMore);
+      frag.append(moreWrap);
+    }
+
+    main.append(frag);
+  }
+
+  function renderAll() {
+    renderBanner();
+    renderNavChips();
+    renderList();
+  }
+
+  /* =========================================================
+     8. 스크롤 시 상단 Nav 자동 숨김 / 위로 스크롤 시 표시
+     ========================================================= */
+  let lastScrollY = window.scrollY;
+  const topbar = $('topbar');
+  const toTopBtn = $('toTop');
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    toTopBtn.classList.toggle('show', y > 320);
+
+    if ($('dSet').open) {
+      topbar.classList.remove('nav-hidden');
+      lastScrollY = y;
+      return;
+    }
+
+    const diff = y - lastScrollY;
+    if (y <= 40) {
+      topbar.classList.remove('nav-hidden');
+    } else if (diff > 10 && y > 90) {
+      topbar.classList.add('nav-hidden');
+    } else if (diff < -6) {
+      topbar.classList.remove('nav-hidden');
+    }
+    lastScrollY = y;
+  }, { passive: true });
+
+  toTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  /* =========================================================
+     9. 상단 유틸 버튼 & 설정 모달
+     ========================================================= */
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.dark ? 'dark' : 'light');
+    $('btnDark').textContent = state.dark ? '☀️' : '🌙';
+  }
+  function applyFont(px) {
+    state.fontSize = Math.max(10, Math.min(18, Math.round(px * 2) / 2));
+    document.documentElement.style.setProperty('--fs', state.fontSize + 'px');
+    storage.set('fs', state.fontSize);
+  }
+
+  $('btnDark').onclick = () => {
+    state.dark = !state.dark;
+    storage.set('dark', state.dark);
+    applyTheme();
+  };
+  $('btnFontMinus').onclick = () => applyFont(state.fontSize - 0.5);
+  $('btnFontPlus').onclick = () => applyFont(state.fontSize + 0.5);
+  $('btnPrint').onclick = () => window.print();
+  $('btnToggleAllAns').onclick = () => {
+    state.allExpanded = !state.allExpanded;
+    if (!state.allExpanded) state.openAnswers.clear();
+    $('btnToggleAllAns').classList.toggle('active', state.allExpanded);
+    $('btnToggleAllAns').textContent = state.allExpanded ? '접기' : '답안';
+    renderList();
+  };
+  $('searchInput').addEventListener('input', (e) => {
+    state.search = e.target.value;
+    state.pageLimit = 80;
+    renderList();
+  });
+
+  function updateStatusPills() {
+    const setPill = (id, has) => {
+      const el = $(id);
+      el.textContent = has ? '입력됨' : '미입력';
+      el.className = 'st-pill ' + (has ? 'on' : 'off');
+    };
+    setPill('stGemini', $('setGeminiKey').value.trim().length > 0);
+    setPill('stClaude', $('setClaudeKey').value.trim().length > 0);
+    setPill('stGpt', $('setGptKey').value.trim().length > 0);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.m-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
+    document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === 'pane-' + tabName));
+  }
+  document.querySelectorAll('.m-tab').forEach((t) => {
+    t.onclick = () => switchTab(t.dataset.tab);
+  });
+
+  function openSettings(tab = 'ai') {
+    $('setDefaultProvider').value = cfg.defaultProvider || 'gemini';
+    $('setGeminiKey').value = cfg.geminiKey || '';
+    $('setGeminiModel').value = cfg.geminiModel || 'gemini-2.5-flash';
+    $('setClaudeKey').value = cfg.claudeKey || '';
+    $('setClaudeModel').value = cfg.claudeModel || 'claude-sonnet-4-20250514';
+    $('setGptKey').value = cfg.gptKey || '';
+    $('setGptModel').value = cfg.gptModel || 'gpt-4.1-mini';
+    $('setFbProject').value = cfg.fbProject || '';
+    $('setFbCol').value = cfg.fbCol || 'exam_answers';
+    $('setFbApiKey').value = cfg.fbApiKey || '';
+    $('setUseNetlifyProxy').checked = Boolean(cfg.useNetlifyProxy);
+    $('setClaudeProxy').value = cfg.claudeProxy || '/cl/messages';
+    $('setGptProxy').value = cfg.gptProxy || '/oa/chat/completions';
+    const subj = SUBJECTS.find((s) => s.code === state.subject) || SUBJECTS[0];
+    $('setJsonPath').value = (cfg.customJsonPaths && cfg.customJsonPaths[state.subject]) || subj.jsonCandidates[0];
+    $('fbTestMsg').textContent = '';
+    updateStatusPills();
+    switchTab(tab);
+    $('dSet').showModal();
+  }
+
+  $('btnSet').onclick = () => openSettings('ai');
+  $('btnQuickSet').onclick = () => openSettings('data');
+  $('btnQuickLoadJson').onclick = () => $('jsonFileInput').click();
+  $('btnLoadJsonModal').onclick = () => $('jsonFileInput').click();
+  document.querySelectorAll('[data-close]').forEach((b) => {
+    b.onclick = () => b.closest('dialog').close();
+  });
+
+  // 비밀번호 표시/숨기기 토글
+  document.querySelectorAll('[data-eye]').forEach((btn) => {
+    btn.onclick = () => {
+      const inp = $(btn.dataset.eye);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁️';
+    };
+  });
+  ['setGeminiKey', 'setClaudeKey', 'setGptKey'].forEach((id) => {
+    $(id).addEventListener('input', updateStatusPills);
+  });
+
+  function readSettingsFromForm() {
+    const customJsonPaths = { ...(cfg.customJsonPaths || {}) };
+    const jp = $('setJsonPath').value.trim();
+    if (jp) customJsonPaths[state.subject] = jp;
+
+    cfg = {
+      ...cfg,
+      defaultProvider: $('setDefaultProvider').value,
+      geminiKey: $('setGeminiKey').value.trim(),
+      geminiModel: $('setGeminiModel').value,
+      claudeKey: $('setClaudeKey').value.trim(),
+      claudeModel: $('setClaudeModel').value,
+      gptKey: $('setGptKey').value.trim(),
+      gptModel: $('setGptModel').value,
+      fbProject: $('setFbProject').value.trim(),
+      fbCol: $('setFbCol').value.trim() || 'exam_answers',
+      fbApiKey: $('setFbApiKey').value.trim(),
+      useNetlifyProxy: $('setUseNetlifyProxy').checked,
+      claudeProxy: $('setClaudeProxy').value.trim() || '/cl/messages',
+      gptProxy: $('setGptProxy').value.trim() || '/oa/chat/completions',
+      customJsonPaths
+    };
+    storage.set('cfg', cfg);
+    // index.html과 Gemini API 키 자동 공유
+    if (cfg.geminiKey) {
+      try { localStorage.setItem('ytsv:key', cfg.geminiKey); } catch {}
+    }
+  }
+
+  $('btnSaveSettings').onclick = async () => {
+    readSettingsFromForm();
+    $('dSet').close();
+    showToast('설정이 저장되었습니다.');
+    await loadSubjectData(state.subject);
+    renderAll();
+    syncFromCloud(true);
+  };
+
+  $('btnTestFb').onclick = async () => {
+    readSettingsFromForm();
+    $('fbTestMsg').textContent = '연결 확인 중…';
+    const ok = await syncFromCloud(true);
+    $('fbTestMsg').textContent = ok ? '✅ Firestore 연결 성공!' : '❌ 연결 실패 (Project ID 또는 보안 규칙 확인)';
+  };
+  $('btnSyncNow').onclick = async () => {
+    readSettingsFromForm();
+    await syncFromCloud(false);
+  };
+  $('btnRefreshIp').onclick = async () => {
+    const ip = await fetchVisitorIp(true);
+    showToast(`공인 IP 확인됨: ${ip}`);
+  };
+
+  // 로컬 JSON 기출 데이터 불러오기
+  $('jsonFileInput').onchange = async () => {
+    const file = $('jsonFileInput').files[0];
+    $('jsonFileInput').value = '';
+    if (!file) return;
+    try {
+      const raw = JSON.parse(await file.text());
+      const subj = SUBJECTS.find((s) => s.code === state.subject) || SUBJECTS[0];
+      const { items, updatedAt } = extractRecords(raw, subj);
+      if (!items.length) {
+        return showToast('유효한 기출문제를 찾지 못했습니다. JSON 구조를 확인해 주세요.', 3500);
+      }
+      subj.enabled = true;
+      state.questionsBySubject[state.subject] = items;
+      state.usingSample = false;
+      state.dataSourceLabel = `로컬 파일: ${file.name}`;
+      state.dataUpdatedAt = updatedAt;
+      storage.set('json:' + state.subject, { fileName: file.name, updatedAt, items });
+      selectDefaultYear(items);
+      if ($('dSet').open) $('dSet').close();
+      renderAll();
+      showToast(`${subj.fullName} 기출문제 ${items.length}문항을 불러왔습니다.`);
+    } catch (e) {
+      showToast('JSON 파일을 읽지 못했습니다: ' + e.message, 3500);
+    }
+  };
+
+  $('btnClearLocalJson').onclick = async () => {
+    storage.del('json:' + state.subject);
+    await loadSubjectData(state.subject);
+    renderAll();
+    showToast('로컬 JSON 캐시를 초기화했습니다.');
+  };
+
+  // 답안 백업 내보내기 / 가져오기
+  $('btnExportAns').onclick = () => {
+    const count = Object.keys(state.answers).length;
+    if (!count) return showToast('내보낼 답안이 없습니다.');
+    const d = new Date();
+    const name = `major-answers-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`;
+    const blob = new Blob([JSON.stringify({ app: 'major_pe', exportedAt: Date.now(), answers: state.answers }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    showToast(`답안 ${count}건을 파일로 저장했습니다.`);
+  };
+
+  $('btnImportAns').onclick = () => $('ansImportInput').click();
+  $('ansImportInput').onchange = async () => {
+    const file = $('ansImportInput').files[0];
+    $('ansImportInput').value = '';
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const incoming = data.answers || data;
+      let added = 0;
+      Object.entries(incoming).forEach(([k, v]) => {
+        if (!v || typeof v.content !== 'string') return;
+        const cur = state.answers[k];
+        if (!cur || (v.updatedAt || 0) > (cur.updatedAt || 0)) {
+          state.answers[k] = v;
+          added++;
+        }
+      });
+      storage.set('answers', state.answers);
+      renderList();
+      showToast(`답안 ${added}건을 가져왔습니다.`);
+    } catch {
+      showToast('올바른 답안 백업 JSON 파일이 아닙니다.');
+    }
+  };
+
+  /* =========================================================
+     10. 초기화
+     ========================================================= */
+  async function init() {
+    applyTheme();
+    applyFont(state.fontSize);
+    await loadSubjectData(state.subject);
+    renderAll();
+    fetchVisitorIp();
+    syncFromCloud(true);
+  }
+  init();
+})();
+</script>
+<script type="module">
+  try {
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+    const { getAnalytics } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js");
+    const firebaseConfig = {
+      apiKey: "AIzaSyDOTGHThZC58HO0TAa3NFCTgRbPVdmc9r4",
+      authDomain: "happyenglish-d5bcc.firebaseapp.com",
+      projectId: "happyenglish-d5bcc",
+      storageBucket: "happyenglish-d5bcc.firebasestorage.app",
+      messagingSenderId: "908566627312",
+      appId: "1:908566627312:web:319358fe6ca3075ad0d335",
+      measurementId: "G-9LZ66H6X4F"
+    };
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+  } catch (e) {
+    // 오프라인·차단 환경에서는 기존 Firestore REST 동기화만 정상 동작
+  }
+</script>
+<script src="/nav.js" defer></script>
+</body>
+</html>

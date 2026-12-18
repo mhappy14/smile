@@ -1,0 +1,33 @@
+{
+  "name": "happy123bright — 매크로 위젯",
+  "short_name": "happy",
+  "description": "FRED 매크로 지표 순환 사이클과 발표 일정을 한눈에 보는 위젯",
+  "start_url": "/경제/economy.html?view=widget",
+  "scope": "/",
+  "id": "/경제/economy.html?view=widget",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1426",
+  "theme_color": "#0c1426",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/경제/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/경제/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/경제/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
