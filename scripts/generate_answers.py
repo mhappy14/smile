@@ -10,6 +10,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # ======================== 환경변수 / 기본값 ========================
@@ -29,6 +30,15 @@ THINKING_BUDGET_RAW = os.environ.get("THINKING_BUDGET", "4096").strip()
 SKIP_EXISTING = os.environ.get("SKIP_EXISTING", "true").strip().lower() in ("true", "1", "yes", "y")
 MAX_WORKERS = max(1, min(10, int(os.environ.get("MAX_WORKERS", "3").strip() or "3")))
 
+# 429/503 완화용 세부 튜닝 (미설정 시 기본값 사용)
+BASE_INTERVAL_SEC = float(os.environ.get("BASE_INTERVAL_SEC", "10").strip() or "10")
+MAX_INTERVAL_SEC = float(os.environ.get("MAX_INTERVAL_SEC", "35").strip() or "35")
+TPM_SOFT_LIMIT = int(os.environ.get("TPM_SOFT_LIMIT", "200000").strip() or "200000")
+MAX_INLINE_RETRIES = max(0, int(os.environ.get("MAX_INLINE_RETRIES", "2").strip() or "2"))
+MAX_ROUNDS = max(1, int(os.environ.get("MAX_ROUNDS", "3").strip() or "3"))
+ROUND_COOLDOWN_SEC = int(os.environ.get("ROUND_COOLDOWN_SEC", "65").strip() or "65")
+REQUEST_TIMEOUT = int(os.environ.get("REQUEST_TIMEOUT", "180").strip() or "180")
+
 FB_PROJECT = os.environ.get("FB_PROJECT", "happyenglish-d5bcc").strip()
 FB_API_KEY = os.environ.get("FB_API_KEY", "AIzaSyDOTGHThZC58HO0TAa3NFCTgRbPVdmc9r4").strip()
 FB_COL = os.environ.get("FB_COL", "exam_answers").strip() or "exam_answers"
@@ -39,6 +49,16 @@ FB_BASE = f"{FB_ROOT}/{urllib.parse.quote(FB_COL, safe='')}"
 KEY_QS = f"?key={urllib.parse.quote(FB_API_KEY, safe='')}" if FB_API_KEY else ""
 
 print_lock = threading.Lock()
+thinking_flag_lock = threading.Lock()
+thinking_budget_supported = True
+
+
+class DailyQuotaExceeded(Exception):
+    """일일 할당량(RPD) 초과 시 즉시 중단"""
+
+
+class RateLimitDeferred(Exception):
+    """현재 라운드에서 429/503이 지속되어 다음 라운드로 지연"""
 
 
 def log(msg):
@@ -52,18 +72,162 @@ def parse_int_set(raw):
 
 
 def parse_thinking_budget():
-    if "2.5" not in GEMINI_MODEL:
+    raw = THINKING_BUDGET_RAW.lower()
+    if raw in ("none", "null", "off"):
         return None
     try:
         val = int(THINKING_BUDGET_RAW)
     except ValueError:
         val = 4096
+
+    model_lower = GEMINI_MODEL.lower()
+    # Gemini 2.5 및 3.x 계열 모두 thinkingBudget 적용 (기존 '2.5' 제한 해제)
+    is_thinking_model = (
+        ("2.5" in model_lower)
+        or ("gemini-3" in model_lower)
+        or ("thinking" in model_lower)
+    )
+    if not is_thinking_model:
+        return None
+
     # gemini-2.5-pro는 추론 토큰 최소 128 필요
-    if "pro" in GEMINI_MODEL and val < 128:
+    if "2.5-pro" in model_lower and val < 128:
         val = 128
     elif val < 0:
         val = 0
     return val
+
+
+def parse_api_error(status_code, raw_text):
+    """Google API 에러 JSON에서 retryDelay, quotaId, 일일 한도 여부를 정밀 추출"""
+    info = {
+        "status_code": status_code,
+        "retry_delay": None,
+        "quota_ids": [],
+        "is_daily_quota": False,
+        "message": raw_text[:500].replace("\n", " "),
+    }
+    try:
+        payload = json.loads(raw_text)
+        err = payload.get("error", {})
+        msg = err.get("message", "")
+        if msg:
+            info["message"] = msg[:500].replace("\n", " ")
+
+        for detail in err.get("details", []):
+            dtype = str(detail.get("@type", ""))
+            if "RetryInfo" in dtype and detail.get("retryDelay"):
+                m = re.search(r"(\d+(?:\.\d+)?)s", str(detail["retryDelay"]))
+                if m:
+                    info["retry_delay"] = float(m.group(1))
+            elif "QuotaFailure" in dtype:
+                for v in detail.get("violations", []):
+                    qid = str(v.get("quotaId", "")).strip()
+                    if qid:
+                        info["quota_ids"].append(qid)
+                        if "PerDay" in qid or "Daily" in qid:
+                            info["is_daily_quota"] = True
+    except Exception:
+        pass
+
+    if info["retry_delay"] is None:
+        m = re.search(r"retry in\s+(\d+(?:\.\d+)?)s", info["message"], re.IGNORECASE)
+        if m:
+            info["retry_delay"] = float(m.group(1))
+
+    if not info["is_daily_quota"]:
+        if re.search(r"per\s*day|daily\s*limit|requestsperday", info["message"], re.IGNORECASE):
+            info["is_daily_quota"] = True
+
+    return info
+
+
+class AdaptiveRateLimiter:
+    """전역 쿨다운 + 동적 요청 간격 + 60초 TPM 창 보호"""
+
+    def __init__(self, base_interval=10.0, max_interval=35.0, tpm_soft_limit=200000):
+        self.base_interval = base_interval
+        self.max_interval = max_interval
+        self.tpm_soft_limit = tpm_soft_limit
+        self.est_tokens_per_req = 10000
+        self.current_interval = base_interval
+        self.last_request_ts = 0.0
+        self.cooldown_until = 0.0
+        self.token_window = deque()  # (monotonic_ts, total_tokens)
+        self.lock = threading.Lock()
+
+    def _prune_window(self, now):
+        while self.token_window and (now - self.token_window[0][0]) > 62.0:
+            self.token_window.popleft()
+
+    def wait_before_request(self, stop_event):
+        logged_cooldown = False
+        logged_tpm = False
+
+        while True:
+            if stop_event.is_set():
+                raise DailyQuotaExceeded("일일 할당량 초과로 실행이 중단되었습니다.")
+
+            wait = 0.0
+            reason = ""
+            used_tokens = 0
+
+            with self.lock:
+                now = time.monotonic()
+
+                # 1) 429/503 전역 쿨다운 우선
+                if now < self.cooldown_until:
+                    wait = self.cooldown_until - now
+                    reason = "cooldown"
+                else:
+                    # 2) 문항 간 최소 간격 보장
+                    elapsed = now - self.last_request_ts
+                    if self.last_request_ts > 0 and elapsed < self.current_interval:
+                        wait = self.current_interval - elapsed
+                        reason = "interval"
+                    else:
+                        # 3) 최근 60초 누적 토큰이 TPM 임계치에 근접하면 대기
+                        self._prune_window(now)
+                        if self.tpm_soft_limit > 0 and self.token_window:
+                            used_tokens = sum(t for _, t in self.token_window)
+                            if used_tokens + self.est_tokens_per_req > self.tpm_soft_limit:
+                                oldest_ts = self.token_window[0][0]
+                                wait = max(1.0, 62.0 - (now - oldest_ts))
+                                reason = "tpm"
+
+                if wait <= 0:
+                    self.last_request_ts = now
+                    return
+
+            if reason == "cooldown" and not logged_cooldown and wait >= 2.0:
+                log(f"  🧊 전역 쿨다운 대기: {wait:.1f}초")
+                logged_cooldown = True
+            elif reason == "tpm" and not logged_tpm:
+                log(f"  🧮 TPM 보호 대기 (최근 60초 {used_tokens:,} tok): {wait:.1f}초")
+                logged_tpm = True
+
+            stop_event.wait(timeout=wait)
+
+    def record_success(self, total_tokens):
+        with self.lock:
+            now = time.monotonic()
+            if total_tokens > 0:
+                self.token_window.append((now, total_tokens))
+            # 연속 성공 시 요청 간격을 기본값으로 서서히 복귀
+            self.current_interval = max(self.base_interval, self.current_interval * 0.9)
+
+    def record_throttle(self, retry_delay=None, is_503=False, attempt=0):
+        with self.lock:
+            now = time.monotonic()
+            if retry_delay is not None and retry_delay > 0:
+                wait = min(150.0, max(10.0, retry_delay + random.uniform(3.0, 6.0)))
+            else:
+                base = 20.0 if is_503 else 35.0
+                wait = min(120.0, base + (attempt * 15.0) + random.uniform(2.0, 6.0))
+
+            self.cooldown_until = max(self.cooldown_until, now + wait)
+            self.current_interval = min(self.max_interval, self.current_interval * 1.35)
+            return wait
 
 
 SYSTEM_INSTRUCTION = f"""당신은 대한민국 국가기술자격 '{SUBJECT_NAME}' 출제·채점위원 및 현업 25년 차 수석 조경기술사입니다.
@@ -245,23 +409,36 @@ def build_prompt(q):
     ])
 
 
-def call_gemini(prompt, thinking_budget, max_retries=5):
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(GEMINI_MODEL, safe='')}:generateContent"
+def _build_request_body(prompt, thinking_budget):
+    with thinking_flag_lock:
+        use_thinking = (thinking_budget is not None) and thinking_budget_supported
+
     gen_cfg = {
         "temperature": 0.35,
-        # Gemini 2.5는 추론 토큰이 maxOutputTokens에 포함되므로 넉넉히 배정
-        "maxOutputTokens": 16384 if thinking_budget is not None else 8192,
+        # 추론 토큰(4096) + 답안 본문 여유 확보
+        "maxOutputTokens": 16384 if use_thinking else 8192,
     }
-    if thinking_budget is not None:
+    if use_thinking:
         gen_cfg["thinkingConfig"] = {"thinkingBudget": thinking_budget}
 
-    body = json.dumps({
+    return json.dumps({
         "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": gen_cfg,
-    }).encode("utf-8")
+    }).encode("utf-8"), use_thinking
 
-    for attempt in range(max_retries):
+
+def call_gemini(prompt, thinking_budget, limiter, stop_event):
+    global thinking_budget_supported
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(GEMINI_MODEL, safe='')}:generateContent"
+    max_attempts = MAX_INLINE_RETRIES + 1
+    last_error = None
+    attempt = 0
+
+    while attempt < max_attempts:
+        limiter.wait_before_request(stop_event)
+        body, used_thinking = _build_request_body(prompt, thinking_budget)
         req = urllib.request.Request(
             url,
             data=body,
@@ -272,36 +449,78 @@ def call_gemini(prompt, thinking_budget, max_retries=5):
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=240) as resp:
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+
             candidates = data.get("candidates") or []
             if not candidates:
-                raise RuntimeError(f"후보 응답 없음: {str(data)[:200]}")
+                raise RuntimeError(f"후보 응답 없음: {str(data)[:240]}")
+
             cand = candidates[0]
             parts = cand.get("content", {}).get("parts", [])
             text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
             if not text:
                 raise RuntimeError(f"빈 응답 (finishReason={cand.get('finishReason')})")
+
             truncated = cand.get("finishReason") == "MAX_TOKENS"
-            return text, truncated
+            usage = data.get("usageMetadata") or {}
+            limiter.record_success(int(usage.get("totalTokenCount") or 0))
+            return text, truncated, usage
+
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="ignore")
-            if e.code in (429, 500, 503, 504) and attempt < max_retries - 1:
-                wait = (15 * (2 ** attempt)) + random.uniform(1, 5)
-                log(f"  ⏳ API 재시도 대기(HTTP {e.code}), {wait:.1f}초 후 ({attempt + 1}/{max_retries})")
-                time.sleep(wait)
+
+            # 모델이 thinkingBudget 필드를 지원하지 않는 경우 1회 자동 폴백
+            if (
+                e.code == 400
+                and used_thinking
+                and re.search(r"thinkingbudget|thinkingconfig", err_body, re.IGNORECASE)
+            ):
+                with thinking_flag_lock:
+                    thinking_budget_supported = False
+                log(f"  ⚠️ {GEMINI_MODEL} 모델이 thinkingBudget 미지원 → 기본 추론 설정으로 자동 전환 재시도")
                 continue
-            raise RuntimeError(f"HTTP {e.code}: {err_body[:240]}")
-        except Exception as e:
-            if attempt < max_retries - 1:
-                wait = 10 * (attempt + 1)
-                log(f"  ⏳ 네트워크/응답 재시도 ({e}), {wait}초 대기")
-                time.sleep(wait)
+
+            if e.code in (429, 500, 503, 504):
+                err_info = parse_api_error(e.code, err_body)
+                qids = ", ".join(err_info["quota_ids"]) or "미표기"
+                rdelay_str = f"{err_info['retry_delay']:.1f}s" if err_info["retry_delay"] else "없음"
+
+                if err_info["is_daily_quota"]:
+                    stop_event.set()
+                    raise DailyQuotaExceeded(
+                        f"일일 할당량(RPD) 초과 [quotaId={qids}]: {err_info['message']}"
+                    )
+
+                wait = limiter.record_throttle(
+                    retry_delay=err_info["retry_delay"],
+                    is_503=(e.code != 429),
+                    attempt=attempt,
+                )
+                last_error = f"HTTP {e.code} [quotaId={qids}]: {err_info['message']}"
+                log(
+                    f"  ⏳ HTTP {e.code} | quotaId={qids} | serverRetry={rdelay_str} "
+                    f"→ 쿨다운 {wait:.1f}초 ({attempt + 1}/{max_attempts})"
+                )
+                attempt += 1
                 continue
+
+            raise RuntimeError(f"HTTP {e.code}: {err_body[:400]}")
+
+        except DailyQuotaExceeded:
             raise
 
+        except Exception as e:
+            wait = limiter.record_throttle(retry_delay=None, is_503=True, attempt=attempt)
+            last_error = f"네트워크/응답 오류: {e}"
+            log(f"  ⏳ {last_error} → 쿨다운 {wait:.1f}초 ({attempt + 1}/{max_attempts})")
+            attempt += 1
+            continue
 
-def save_to_firestore(doc_id, answer_text, prev_record=None):
+    raise RateLimitDeferred(last_error or "429/503 재시도 횟수 초과")
+
+
+def save_to_firestore(doc_id, answer_text, prev_record=None, max_retries=3):
     now_ms = int(time.time() * 1000)
     history = []
     if prev_record and isinstance(prev_record, dict) and prev_record.get("content"):
@@ -333,21 +552,29 @@ def save_to_firestore(doc_id, answer_text, prev_record=None):
     }).encode("utf-8")
 
     url = f"{FB_BASE}/{urllib.parse.quote(doc_id, safe='')}{KEY_QS}"
-    req = urllib.request.Request(
-        url,
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="PATCH",
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        resp.read()
+    for attempt in range(max_retries):
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="PATCH",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                resp.read()
+            return
+        except Exception:
+            if attempt < max_retries - 1:
+                time.sleep(3 * (attempt + 1))
+                continue
+            raise
 
 
-def process_one(q, prev_record, thinking_budget):
+def process_one(q, prev_record, thinking_budget, limiter, stop_event):
     t0 = time.time()
-    ans, truncated = call_gemini(build_prompt(q), thinking_budget)
+    ans, truncated, usage = call_gemini(build_prompt(q), thinking_budget, limiter, stop_event)
     save_to_firestore(q["id"], ans, prev_record=prev_record)
-    return q["id"], len(ans), time.time() - t0, truncated
+    return q["id"], len(ans), time.time() - t0, truncated, usage
 
 
 def main():
@@ -381,7 +608,8 @@ def main():
     rounds_found = sorted({q["round"] for q in targets}, reverse=True)
     log(
         f"📘 대상: {TARGET_YEAR}년 (회차: {rounds_found}) / 총 {len(targets)}문항 | "
-        f"모델: {GEMINI_MODEL} | 추론토큰: {thinking_budget} | 병렬: {MAX_WORKERS}"
+        f"모델: {GEMINI_MODEL} | 추론토큰: {thinking_budget} | 병렬: {MAX_WORKERS} | "
+        f"기본간격: {BASE_INTERVAL_SEC:.0f}초 | 최대라운드: {MAX_ROUNDS}"
     )
 
     existing_map = fetch_existing_docs([q["id"] for q in targets])
@@ -392,34 +620,125 @@ def main():
         log("✅ 해당 조건의 모든 답안이 이미 Firestore에 저장되어 있습니다.")
         return
 
+    limiter = AdaptiveRateLimiter(
+        base_interval=BASE_INTERVAL_SEC,
+        max_interval=MAX_INTERVAL_SEC,
+        tpm_soft_limit=TPM_SOFT_LIMIT,
+    )
+    stop_event = threading.Event()
+
     t_start = time.time()
-    ok, fail = 0, 0
+    total_todo = len(todo)
+    ok = 0
     failed_ids = []
     truncated_ids = []
+    token_totals = {"in": 0, "think": 0, "out": 0, "total": 0}
+    daily_quota_msg = None
 
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
-        futures = {
-            ex.submit(process_one, q, existing_map.get(q["id"]), thinking_budget): q
-            for q in todo
-        }
-        for i, fut in enumerate(as_completed(futures), 1):
-            q = futures[fut]
-            try:
-                doc_id, length, sec, truncated = fut.result()
-                ok += 1
-                warn = " [⚠️MAX_TOKENS 절단 확인]" if truncated else ""
-                if truncated:
-                    truncated_ids.append(doc_id)
-                log(f"[{i}/{len(todo)}] ✅ {doc_id} ({length:,}자, {sec:.1f}초){warn}")
-            except Exception as e:
-                fail += 1
-                failed_ids.append(q["id"])
-                log(f"[{i}/{len(todo)}] ❌ {q['id']} 실패 -> {e}")
+    pending = list(todo)
+
+    def handle_success(doc_id, length, sec, truncated, usage):
+        nonlocal ok
+        ok += 1
+        p_tok = int(usage.get("promptTokenCount") or 0)
+        t_tok = int(usage.get("thoughtsTokenCount") or 0)
+        c_tok = int(usage.get("candidatesTokenCount") or 0)
+        tot_tok = int(usage.get("totalTokenCount") or (p_tok + t_tok + c_tok))
+        token_totals["in"] += p_tok
+        token_totals["think"] += t_tok
+        token_totals["out"] += c_tok
+        token_totals["total"] += tot_tok
+
+        warn = " [⚠️MAX_TOKENS 절단 확인]" if truncated else ""
+        if truncated:
+            truncated_ids.append(doc_id)
+        log(
+            f"[{ok}/{total_todo}] ✅ {doc_id} ({length:,}자, {sec:.1f}초 | "
+            f"in:{p_tok:,} think:{t_tok:,} out:{c_tok:,}){warn}"
+        )
+
+    for round_num in range(1, MAX_ROUNDS + 1):
+        if not pending or stop_event.is_set():
+            break
+
+        if round_num > 1:
+            log(
+                f"\n🔄 지연 재시도 라운드 {round_num}/{MAX_ROUNDS} "
+                f"(대상 {len(pending)}건, {ROUND_COOLDOWN_SEC}초 쿨다운 후 시작)"
+            )
+            stop_event.wait(timeout=ROUND_COOLDOWN_SEC)
+            if stop_event.is_set():
+                break
+
+        deferred = []
+
+        if MAX_WORKERS == 1:
+            for q in pending:
+                if stop_event.is_set():
+                    break
+                try:
+                    res = process_one(q, existing_map.get(q["id"]), thinking_budget, limiter, stop_event)
+                    handle_success(*res)
+                except DailyQuotaExceeded as e:
+                    daily_quota_msg = str(e)
+                    stop_event.set()
+                    log(f"\n🛑 {daily_quota_msg}")
+                    break
+                except RateLimitDeferred as e:
+                    if round_num < MAX_ROUNDS:
+                        log(f"  ↪️ {q['id']} 다음 라운드({round_num + 1}/{MAX_ROUNDS})로 지연 -> {e}")
+                        deferred.append(q)
+                    else:
+                        failed_ids.append(q["id"])
+                        log(f"  ❌ {q['id']} 최종 실패 -> {e}")
+                except Exception as e:
+                    failed_ids.append(q["id"])
+                    log(f"  ❌ {q['id']} 영구 실패 -> {e}")
+        else:
+            with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+                futures = {
+                    ex.submit(
+                        process_one, q, existing_map.get(q["id"]), thinking_budget, limiter, stop_event
+                    ): q
+                    for q in pending
+                }
+                for fut in as_completed(futures):
+                    q = futures[fut]
+                    try:
+                        res = fut.result()
+                        handle_success(*res)
+                    except DailyQuotaExceeded as e:
+                        if not daily_quota_msg:
+                            daily_quota_msg = str(e)
+                            log(f"\n🛑 {daily_quota_msg}")
+                        stop_event.set()
+                    except RateLimitDeferred as e:
+                        if round_num < MAX_ROUNDS:
+                            log(f"  ↪️ {q['id']} 다음 라운드({round_num + 1}/{MAX_ROUNDS})로 지연 -> {e}")
+                            deferred.append(q)
+                        else:
+                            failed_ids.append(q["id"])
+                            log(f"  ❌ {q['id']} 최종 실패 -> {e}")
+                    except Exception as e:
+                        failed_ids.append(q["id"])
+                        log(f"  ❌ {q['id']} 영구 실패 -> {e}")
+
+        pending = deferred
 
     elapsed_min = (time.time() - t_start) / 60
-    log(f"\n🏁 완료 ({elapsed_min:.1f}분 소요) | 성공 {ok}건 / 실패 {fail}건")
+    remaining_count = total_todo - ok
+    log(
+        f"\n🏁 완료 ({elapsed_min:.1f}분 소요) | 성공 {ok}/{total_todo}건 / 미완료 {remaining_count}건"
+    )
+    log(
+        f"📊 누적 토큰: 총 {token_totals['total']:,} "
+        f"(입력 {token_totals['in']:,} / 추론 {token_totals['think']:,} / 출력 {token_totals['out']:,})"
+    )
     if truncated_ids:
         log(f"⚠️ 길이 상한으로 잘린 문항: {truncated_ids}")
+    if daily_quota_msg:
+        log("💾 지금까지 성공한 문항은 Firestore에 저장되었습니다. 내일 동일 설정(skip_existing=True)으로 이어서 실행하세요.")
+        sys.exit(1)
     if failed_ids:
         log(f"❌ 실패 문항 (같은 설정으로 재실행 시 실패분만 보충): {failed_ids}")
         sys.exit(1)
