@@ -1,0 +1,6 @@
+worker.js
+wrangler.jsonc
+netlify.toml
+scripts/
+.github/
+README.md
