@@ -1,0 +1,7 @@
+/widget /%EA%B2%BD%EC%A0%9C/economy.html 200
+/widget/* /%EA%B2%BD%EC%A0%9C/economy.html 200
+/economy.html /%EA%B2%BD%EC%A0%9C/economy.html 200
+/sw.js /%EA%B2%BD%EC%A0%9C/sw.js 200
+/manifest.webmanifest /%EA%B2%BD%EC%A0%9C/manifest.webmanifest 200
+/assets/* /%EA%B2%BD%EC%A0%9C/assets/:splat 200
+/icons/* /%EA%B2%BD%EC%A0%9C/icons/:splat 200
