@@ -1,0 +1,7 @@
+/%EA%B2%BD%EC%A0%9C/sw.js
+  Service-Worker-Allowed: /
+  Cache-Control: no-cache
+
+/sw.js
+  Service-Worker-Allowed: /
+  Cache-Control: no-cache
