@@ -997,6 +997,25 @@
     flex-wrap: wrap;
   }
 
+  /* Answer import/upload status box */
+  .import-status {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    background: var(--page-bg);
+    border: 1px solid var(--border);
+    color: var(--sub);
+  }
+  .import-status.show { display: flex; }
+  .import-status.loading { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+  .import-status.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+  .import-status.warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+
   .code-box {
     background: var(--page-bg);
     border: 1px solid var(--border);
@@ -1330,12 +1349,14 @@
 
       <div class="s-card">
         <div class="s-card-hd">
-          <span class="s-card-title">작성 답안 백업 / 복원</span>
+          <span class="s-card-title">작성 답안 백업 / 복원 (합집합 병합 + 자동 공유)</span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn" id="btnExportAns" type="button">💾 답안 JSON 내보내기</button>
-          <button class="btn" id="btnImportAns" type="button">📥 답안 JSON 가져오기</button>
+          <button class="btn btn-soft" id="btnImportAns" type="button">📥 답안 JSON 가져오기 (☁️ 자동 업로드)</button>
         </div>
+        <p class="f-help">기존 답안은 유지한 채 신규·최신 답안만 합집합으로 병합하며, 변경된 문항은 Firebase Firestore에 자동으로 업로드됩니다.</p>
+        <div class="import-status" id="ansImportStatus" role="status" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -1466,22 +1487,23 @@
     selectedVersion: {},
 
     /* 과목별 지연 로딩(1과목 -> 2과목 -> 3과목 -> 4과목) 상태 */
-    activeGroups: [],       // 현재 필터된 과목(교시) 그룹 배열
-    visibleGroupCount: 1,   // 현재 화면에 표시된 과목 수 (항상 1과목부터 시작)
-    fetchedGroups: new Set(), // Firestore에서 이미 조회 완료한 groupKey
-    loadingGroups: new Set(), // 현재 Firestore 조회 중인 groupKey
-    groupErrors: {},          // groupKey별 조회 오류 메시지
-    scrollArmed: false,       // 사용자가 실제로 스크롤을 시작했는지 여부
-    lastRevealAt: 0           // 연속 과목 급발진 방지 타임스탬프
+    activeGroups: [],
+    visibleGroupCount: 1,
+    fetchedGroups: new Set(),
+    loadingGroups: new Set(),
+    groupErrors: {},
+    scrollArmed: false,
+    lastRevealAt: 0
   };
 
   let lazyObserver = null;
   let searchDebounce = null;
+  let isImportingAnswers = false;
 
   /* 기출문제 선택 내보내기 상태 */
   let exportState = {
     subjectCode: 'landscape',
-    availableRounds: [], // [{ roundKey, round, year, count }]
+    availableRounds: [],
     selectedRounds: new Set()
   };
 
@@ -1499,10 +1521,10 @@
 
   function escHtml(s) {
     return String(s ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
   }
 
   function fmtDate(ts) {
@@ -1510,6 +1532,18 @@
     const d = new Date(ts);
     const p = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function setImportStatus(type, htmlText) {
+    const el = $('ansImportStatus');
+    if (!el) return;
+    if (!htmlText) {
+      el.className = 'import-status';
+      el.innerHTML = '';
+      return;
+    }
+    el.className = `import-status show ${type || ''}`.trim();
+    el.innerHTML = htmlText;
   }
 
   /**
@@ -1727,7 +1761,6 @@
 
     const cached = storage.get('json:' + subjectCode, null);
     if (cached && Array.isArray(cached.items) && cached.items.length) {
-      // 이전 캐시에 groupKey가 없을 수 있으므로 보강
       const items = cached.items.map((q) => ({
         ...q,
         groupKey: q.groupKey || `${subjectCode}_${q.year}_${q.round}_${q.period}`
@@ -1817,7 +1850,7 @@
   }
 
   /* =========================================================
-     5. Firebase Firestore REST API (과목별 batchGet 정밀 조회)
+     5. Firebase Firestore REST API (과목별 batchGet 정밀 조회 + 업로드)
      ========================================================= */
   function fbDbRoot() {
     const proj = (cfg.fbProject || '').trim();
@@ -1853,6 +1886,46 @@
   }
 
   /**
+   * 임의의 문항 ID 목록을 Firestore :batchGet으로 조회해 state.answers에 반영
+   */
+  async function fetchCloudDocsByIds(ids) {
+    const root = fbDbRoot();
+    if (!root || !ids || !ids.length) return { ok: false, foundCount: 0 };
+
+    const CHUNK = 100;
+    let foundCount = 0;
+
+    for (let i = 0; i < ids.length; i += CHUNK) {
+      const chunk = ids.slice(i, i + CHUNK);
+      const res = await fetch(`${root}:batchGet${fbQuerySuffix()}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          documents: chunk.map((id) => fbDocResourceName(id))
+        })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err.error && err.error.message) || `HTTP ${res.status}`);
+      }
+      const rows = await res.json();
+      if (Array.isArray(rows)) {
+        rows.forEach((row) => {
+          if (!row || !row.found) return;
+          const parsed = decodeFbDoc(row.found);
+          if (!parsed || !parsed.data) return;
+          const local = state.answers[parsed.docId];
+          if (!local || (Number(parsed.data.updatedAt) || 0) >= (Number(local.updatedAt) || 0)) {
+            state.answers[parsed.docId] = { ...parsed.data, synced: true };
+          }
+          foundCount++;
+        });
+      }
+    }
+    return { ok: true, foundCount };
+  }
+
+  /**
    * 특정 과목(교시) 그룹의 문항 ID들만 Firestore :batchGet으로 1회 조회
    */
   async function loadGroupAnswers(group, { force = false, silent = true } = {}) {
@@ -1876,36 +1949,7 @@
 
     try {
       const ids = group.items.map((q) => q.id);
-      const CHUNK = 100;
-      let foundCount = 0;
-
-      for (let i = 0; i < ids.length; i += CHUNK) {
-        const chunk = ids.slice(i, i + CHUNK);
-        const res = await fetch(`${root}:batchGet${fbQuerySuffix()}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            documents: chunk.map((id) => fbDocResourceName(id))
-          })
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error((err.error && err.error.message) || `HTTP ${res.status}`);
-        }
-        const rows = await res.json();
-        if (Array.isArray(rows)) {
-          rows.forEach((row) => {
-            if (!row || !row.found) return;
-            const parsed = decodeFbDoc(row.found);
-            if (!parsed || !parsed.data) return;
-            const local = state.answers[parsed.docId];
-            if (!local || (parsed.data.updatedAt || 0) >= (local.updatedAt || 0)) {
-              state.answers[parsed.docId] = { ...parsed.data, synced: true };
-            }
-            foundCount++;
-          });
-        }
-      }
+      const { foundCount } = await fetchCloudDocsByIds(ids);
 
       state.fetchedGroups.add(gk);
       saveAnswersToLocal();
@@ -1974,10 +2018,13 @@
     const base = fbBaseUrl();
     if (!base) return { ok: false, reason: 'Firebase 미설정' };
     try {
+      const safeUpdatedAt = Math.floor(Number(record.updatedAt) || Date.now());
+      const cleanRecord = { ...record, updatedAt: safeUpdatedAt };
+      delete cleanRecord.synced;
       const payload = {
         fields: {
-          json: { stringValue: JSON.stringify({ ...record, synced: undefined }) },
-          updatedAt: { integerValue: String(record.updatedAt) }
+          json: { stringValue: JSON.stringify(cleanRecord) },
+          updatedAt: { integerValue: String(safeUpdatedAt) }
         }
       };
       const r = await fetch(`${base}/${encodeURIComponent(qId)}${fbQuerySuffix()}`, {
@@ -1993,6 +2040,39 @@
     } catch (e) {
       return { ok: false, reason: e.message };
     }
+  }
+
+  /**
+   * 여러 답안을 동시성 제한(기본 5개)으로 Firebase Firestore에 일괄 업로드
+   */
+  async function uploadAnswersBatchToCloud(entries, { concurrency = 5, onProgress = null } = {}) {
+    let done = 0;
+    let okCount = 0;
+    let failCount = 0;
+    let lastError = '';
+    let cursor = 0;
+    const total = entries.length;
+
+    const worker = async () => {
+      while (cursor < total) {
+        const idx = cursor++;
+        const [qId, record] = entries[idx];
+        const res = await saveAnswerToCloud(qId, record);
+        if (res.ok) {
+          if (state.answers[qId]) state.answers[qId].synced = true;
+          okCount++;
+        } else {
+          failCount++;
+          if (res.reason) lastError = res.reason;
+        }
+        done++;
+        if (onProgress) onProgress({ done, total, okCount, failCount });
+      }
+    };
+
+    const workers = Array.from({ length: Math.min(concurrency, total) }, () => worker());
+    await Promise.all(workers);
+    return { total, okCount, failCount, lastError };
   }
 
   async function persistAnswer(q, newEntry) {
@@ -2280,7 +2360,6 @@
     years.forEach((y) => {
       mkChip(yearBox, `${y}년`, String(state.year) === String(y), () => {
         state.year = String(y);
-        // 연도 변경 시 해당 연도의 최신 회차를 기본 선택해 1과목부터 깔끔하게 조회
         state.round = selectLatestRoundForYear(allQ, state.year);
         renderAll({ reset: true });
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2704,7 +2783,6 @@
         lazyObserver = new IntersectionObserver((entries) => {
           const entry = entries[0];
           if (!entry || !entry.isIntersecting) return;
-          // 초기 진입 직후 사용자가 스크롤하기 전에는 1과목만 유지
           if (!state.scrollArmed) return;
           revealNextGroup(false);
         }, {
@@ -2742,13 +2820,11 @@
 
     updateSummaryInfo();
 
-    // 새 섹션이 화면에 자리 잡은 뒤 다음 과목 Sentinel 재연결 (연쇄 급발진 방지)
     disconnectLazyObserver();
     requestAnimationFrame(() => {
       updateLazyFooter();
     });
 
-    // 방금 열린 과목의 답안만 Firestore에서 조회
     loadGroupAnswers(nextGroup, { force: false, silent: true });
   }
 
@@ -2796,7 +2872,6 @@
 
     updateLazyFooter();
 
-    // 최초에는 1과목만 Firestore에서 답안 조회 (reset=false일 때도 미조회 과목만 조회)
     visibleGroups.forEach((g) => {
       loadGroupAnswers(g, { force: false, silent: true });
     });
@@ -2819,7 +2894,6 @@
     const y = window.scrollY;
     toTopBtn.classList.toggle('show', y > 320);
 
-    // 사용자가 실제로 아래로 스크롤하기 시작하면 다음 과목 자동 로드를 활성화
     if (!state.scrollArmed && y > 24) {
       state.scrollArmed = true;
       const sentinel = $('lazySentinel');
@@ -2985,7 +3059,6 @@
 
     const items = await fetchQuestionsForSubjectSilent(exportState.subjectCode);
 
-    // 사용자가 대기 중 다른 종목으로 바꿨다면 중단
     if (exportState.subjectCode !== subjectCode && subjectCode) return;
 
     const roundMap = new Map();
@@ -3117,6 +3190,7 @@
     const subj = SUBJECTS.find((s) => s.code === state.subject) || SUBJECTS[0];
     $('setJsonPath').value = (cfg.customJsonPaths && cfg.customJsonPaths[state.subject]) || subj.jsonCandidates[0];
     $('fbTestMsg').textContent = '';
+    if (!isImportingAnswers) setImportStatus('', '');
     updateStatusPills();
     populateExportSubjectSelect();
     refreshExportQuestionUI(state.subject, { preselectCurrentRound: true });
@@ -3249,28 +3323,178 @@
     showToast(`답안 ${count}건을 파일로 저장했습니다.`);
   };
 
-  $('btnImportAns').onclick = () => $('ansImportInput').click();
+  /* --- 답안 JSON 가져오기: 합집합 병합 + Firebase Firestore 자동 업로드 --- */
+  function extractIncomingAnswerEntries(rawData) {
+    const source = (rawData && typeof rawData === 'object' && !Array.isArray(rawData) && rawData.answers)
+      ? rawData.answers
+      : rawData;
+
+    const pairs = [];
+    if (Array.isArray(source)) {
+      source.forEach((item) => {
+        if (!item || typeof item !== 'object') return;
+        const id = String(item.id || item.docId || item.qId || '').trim();
+        if (id && typeof item.content === 'string' && item.content.trim()) {
+          pairs.push([id, item]);
+        }
+      });
+    } else if (source && typeof source === 'object') {
+      Object.entries(source).forEach(([k, v]) => {
+        if (!k || !v || typeof v !== 'object') return;
+        if (typeof v.content === 'string' && v.content.trim()) {
+          pairs.push([k.trim(), v]);
+        }
+      });
+    }
+    return pairs;
+  }
+
+  $('btnImportAns').onclick = () => {
+    if (isImportingAnswers) return showToast('답안 업로드가 진행 중입니다.');
+    $('ansImportInput').click();
+  };
+
   $('ansImportInput').onchange = async () => {
     const file = $('ansImportInput').files[0];
     $('ansImportInput').value = '';
     if (!file) return;
+
+    if (isImportingAnswers) return;
+    isImportingAnswers = true;
+    $('btnImportAns').disabled = true;
+
     try {
+      // 설정 탭에서 방금 입력한 Firebase 설정이 있으면 반영
+      readSettingsFromForm();
+
       const data = JSON.parse(await file.text());
-      const incoming = data.answers || data;
-      let added = 0;
-      Object.entries(incoming).forEach(([k, v]) => {
-        if (!v || typeof v.content !== 'string') return;
-        const cur = state.answers[k];
-        if (!cur || (v.updatedAt || 0) > (cur.updatedAt || 0)) {
-          state.answers[k] = v;
-          added++;
+      const incomingEntries = extractIncomingAnswerEntries(data);
+      if (!incomingEntries.length) {
+        setImportStatus('warn', '가져올 수 있는 유효한 답안이 파일에 없습니다.');
+        showToast('유효한 답안을 찾지 못했습니다.');
+        return;
+      }
+
+      // 1) 아직 로컬에 로드되지 않은 Firestore 기존 답안이 있는지 대상 ID만 선조회
+      const hasFirebase = Boolean(fbBaseUrl());
+      if (hasFirebase) {
+        setImportStatus('loading', `<span class="spinner spinner-xs"></span><span>기존 클라우드 답안 확인 중… (${incomingEntries.length}문항 대조)</span>`);
+        try {
+          await fetchCloudDocsByIds(incomingEntries.map(([k]) => k));
+        } catch {
+          // 오프라인 등 조회 실패 시 로컬 상태 기준으로 병합 진행
         }
+      }
+
+      // 2) 합집합 병합 (기존 답안 유지, 신규 추가, 최신 항목만 갱신 + 기존 버전 이력 보존)
+      const nowBase = Date.now();
+      let addedCount = 0;
+      let updatedCount = 0;
+      let skippedCount = 0;
+      const toUpload = [];
+
+      incomingEntries.forEach(([k, rawV], idx) => {
+        const cur = state.answers[k];
+        const rawTs = Number(rawV.updatedAt);
+        const hasValidTs = Number.isFinite(rawTs) && rawTs > 0;
+        const curTs = cur ? (Number(cur.updatedAt) || 0) : 0;
+
+        if (!cur) {
+          const record = {
+            ...rawV,
+            content: rawV.content,
+            authorType: rawV.authorType || 'gemini',
+            authorLabel: rawV.authorLabel || PROVIDER_NAMES[rawV.authorType] || '외부 작성',
+            model: rawV.model || '',
+            updatedAt: hasValidTs ? Math.floor(rawTs) : (nowBase + idx),
+            history: Array.isArray(rawV.history) ? rawV.history.slice(-4) : [],
+            synced: false
+          };
+          state.answers[k] = record;
+          toUpload.push([k, record]);
+          addedCount++;
+          return;
+        }
+
+        if (hasValidTs && rawTs > curTs) {
+          const baseHistory = Array.isArray(cur.history) ? [...cur.history] : [];
+          if (cur.content && cur.content !== rawV.content) {
+            baseHistory.push({
+              content: cur.content,
+              authorType: cur.authorType,
+              authorLabel: cur.authorLabel,
+              model: cur.model || '',
+              updatedAt: cur.updatedAt
+            });
+          }
+          const record = {
+            ...rawV,
+            content: rawV.content,
+            authorType: rawV.authorType || cur.authorType || 'gemini',
+            authorLabel: rawV.authorLabel || PROVIDER_NAMES[rawV.authorType] || '외부 작성',
+            model: rawV.model || '',
+            updatedAt: Math.floor(rawTs),
+            history: baseHistory.slice(-4),
+            synced: false
+          };
+          state.answers[k] = record;
+          toUpload.push([k, record]);
+          updatedCount++;
+          return;
+        }
+
+        skippedCount++;
       });
+
+      // 로컬 저장 및 화면 즉시 반영
       saveAnswersToLocal();
       renderList({ reset: false });
-      showToast(`답안 ${added}건을 가져왔습니다.`);
+
+      if (!toUpload.length) {
+        const msg = `기존 답안이 모두 최신 상태입니다. (유지 ${skippedCount}건)`;
+        setImportStatus('ok', `✅ ${msg}`);
+        showToast(msg, 3200);
+        return;
+      }
+
+      // 3) 새로 추가되거나 갱신된 항목만 Firebase Firestore에 자동 업로드
+      if (!hasFirebase) {
+        const msg = `로컬 병합 완료 (신규 ${addedCount} · 갱신 ${updatedCount} · 유지 ${skippedCount}) — Firebase 미설정으로 로컬에만 저장됨`;
+        setImportStatus('warn', `💾 ${msg}`);
+        showToast(msg, 4000);
+        return;
+      }
+
+      setImportStatus('loading', `<span class="spinner spinner-xs"></span><span>☁️ Firebase 업로드 중… (0/${toUpload.length}건)</span>`);
+      const uploadRes = await uploadAnswersBatchToCloud(toUpload, {
+        concurrency: 5,
+        onProgress: ({ done, total }) => {
+          setImportStatus('loading', `<span class="spinner spinner-xs"></span><span>☁️ Firebase 업로드 중… (${done}/${total}건)</span>`);
+        }
+      });
+
+      saveAnswersToLocal();
+      renderList({ reset: false });
+
+      if (uploadRes.failCount === 0) {
+        $('stFirebase').textContent = '연결됨 (과목별 조회)';
+        $('stFirebase').className = 'st-pill on';
+        const msg = `신규 ${addedCount}건 · 갱신 ${updatedCount}건 병합 및 ☁️ Firebase ${uploadRes.okCount}건 업로드 완료` +
+          (skippedCount ? ` (기존 유지 ${skippedCount}건)` : '');
+        setImportStatus('ok', `✅ ${msg}`);
+        showToast(`답안 ${uploadRes.okCount}건을 병합하고 Firebase에 업로드했습니다.`, 3600);
+      } else {
+        const msg = `병합 완료 (신규 ${addedCount} · 갱신 ${updatedCount}) · ☁️ 업로드 성공 ${uploadRes.okCount}건 / 실패 ${uploadRes.failCount}건` +
+          (uploadRes.lastError ? ` (${escHtml(uploadRes.lastError)})` : '');
+        setImportStatus('warn', `⚠️ ${msg}`);
+        showToast(`Firebase 일부 업로드 실패 (${uploadRes.okCount}/${uploadRes.total}건 성공)`, 4200);
+      }
     } catch {
+      setImportStatus('warn', '❌ 올바른 답안 백업 JSON 파일이 아닙니다.');
       showToast('올바른 답안 백업 JSON 파일이 아닙니다.');
+    } finally {
+      isImportingAnswers = false;
+      $('btnImportAns').disabled = false;
     }
   };
 
