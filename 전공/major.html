@@ -927,6 +927,76 @@
   }
   .chk-row input { width: 15px; height: 15px; accent-color: var(--accent); }
 
+  /* Question JSON selective export UI */
+  .exp-round-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .exp-round-actions {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .exp-round-actions .btn {
+    padding: 2.5px 7px;
+    font-size: 10px;
+  }
+  .exp-round-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 156px;
+    overflow-y: auto;
+    padding: 7px;
+    background: var(--page-bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+  }
+  .exp-round-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--chip-bg);
+    color: var(--sub);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .exp-round-chip.selected {
+    background: var(--chip-active-bg);
+    color: var(--chip-active-tx);
+    border-color: transparent;
+  }
+  .exp-round-chip small {
+    font-size: 9.5px;
+    opacity: 0.82;
+    font-weight: 500;
+  }
+  .exp-round-empty {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 8px 4px;
+    width: 100%;
+    text-align: center;
+  }
+  .exp-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   .code-box {
     background: var(--page-bg);
     border: 1px solid var(--border);
@@ -1235,6 +1305,31 @@
 
       <div class="s-card">
         <div class="s-card-hd">
+          <span class="s-card-title">전공 기출문제 JSON 내보내기</span>
+          <span class="st-pill off" id="stExpCount">0문항</span>
+        </div>
+        <div class="f-row">
+          <label for="expSubject">종목명</label>
+          <select id="expSubject" class="s-select"></select>
+        </div>
+        <div class="f-row">
+          <div class="exp-round-head">
+            <label>시험회차 (중복 선택 가능)</label>
+            <div class="exp-round-actions">
+              <button class="btn" id="btnExpRoundAll" type="button">전체 선택</button>
+              <button class="btn" id="btnExpRoundClear" type="button">선택 해제</button>
+            </div>
+          </div>
+          <div class="exp-round-grid" id="expRoundGrid" role="group" aria-label="내보낼 시험회차 선택"></div>
+        </div>
+        <div class="exp-foot">
+          <span class="f-help" id="expSummaryText">내보낼 회차를 선택해 주세요.</span>
+          <button class="btn btn-primary" id="btnExportQuestions" type="button" disabled>📤 선택한 문제 JSON 내보내기</button>
+        </div>
+      </div>
+
+      <div class="s-card">
+        <div class="s-card-hd">
           <span class="s-card-title">작성 답안 백업 / 복원</span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1382,6 +1477,13 @@
 
   let lazyObserver = null;
   let searchDebounce = null;
+
+  /* 기출문제 선택 내보내기 상태 */
+  let exportState = {
+    subjectCode: 'landscape',
+    availableRounds: [], // [{ roundKey, round, year, count }]
+    selectedRounds: new Set()
+  };
 
   /* =========================================================
      2. 유틸리티, 안전한 로컬 캐시 저장 & 공인 IP 조회
@@ -1672,6 +1774,46 @@
       state.year = 'ALL';
       state.round = 'ALL';
     }
+  }
+
+  /**
+   * 설정 창 내보내기용: 현재 화면 필터 상태를 변경하지 않고 특정 종목의 기출 데이터를 조회
+   */
+  async function fetchQuestionsForSubjectSilent(subjectCode) {
+    if (Array.isArray(state.questionsBySubject[subjectCode]) && state.questionsBySubject[subjectCode].length) {
+      return state.questionsBySubject[subjectCode];
+    }
+    const subj = SUBJECTS.find((s) => s.code === subjectCode);
+    if (!subj) return [];
+
+    const cached = storage.get('json:' + subjectCode, null);
+    if (cached && Array.isArray(cached.items) && cached.items.length) {
+      const items = cached.items.map((q) => ({
+        ...q,
+        groupKey: q.groupKey || `${subjectCode}_${q.year}_${q.round}_${q.period}`
+      }));
+      state.questionsBySubject[subjectCode] = items;
+      return items;
+    }
+
+    const customPath = (cfg.customJsonPaths && cfg.customJsonPaths[subjectCode] || '').trim();
+    const candidates = [
+      ...(customPath ? [customPath] : []),
+      ...subj.jsonCandidates
+    ];
+    for (const path of candidates) {
+      try {
+        const res = await fetch(encodeURI(path), { cache: 'no-cache' });
+        if (!res.ok) continue;
+        const raw = await res.json();
+        const { items } = extractRecords(raw, subj);
+        if (items.length) {
+          state.questionsBySubject[subjectCode] = items;
+          return items;
+        }
+      } catch {}
+    }
+    return [];
   }
 
   /* =========================================================
@@ -2709,7 +2851,7 @@
   toTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
   /* =========================================================
-     9. 상단 유틸 버튼 & 설정 모달
+     9. 상단 유틸 버튼, 설정 모달 & 기출문제 선택 내보내기
      ========================================================= */
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.dark ? 'dark' : 'light');
@@ -2763,6 +2905,201 @@
     t.onclick = () => switchTab(t.dataset.tab);
   });
 
+  /* --- 전공 기출문제 선택 내보내기 UI --- */
+  function updateExportSummary() {
+    const selRounds = exportState.selectedRounds;
+    const matchedCount = exportState.availableRounds
+      .filter((r) => selRounds.has(r.roundKey))
+      .reduce((acc, r) => acc + r.count, 0);
+
+    const pill = $('stExpCount');
+    pill.textContent = `${matchedCount.toLocaleString()}문항`;
+    pill.className = 'st-pill ' + (matchedCount > 0 ? 'on' : 'off');
+
+    const btn = $('btnExportQuestions');
+    btn.disabled = matchedCount === 0;
+
+    const sumEl = $('expSummaryText');
+    if (!exportState.availableRounds.length) {
+      sumEl.textContent = '내보낼 기출문제가 없습니다.';
+    } else if (selRounds.size === 0) {
+      sumEl.textContent = '내보낼 시험회차를 하나 이상 선택해 주세요.';
+    } else {
+      sumEl.textContent = `${selRounds.size}개 회차 · 총 ${matchedCount.toLocaleString()}문항 선택됨`;
+    }
+  }
+
+  function renderExportRoundChips() {
+    const grid = $('expRoundGrid');
+    grid.replaceChildren();
+
+    const hasRounds = exportState.availableRounds.length > 0;
+    $('btnExpRoundAll').disabled = !hasRounds;
+    $('btnExpRoundClear').disabled = !hasRounds;
+
+    if (!hasRounds) {
+      const empty = document.createElement('div');
+      empty.className = 'exp-round-empty';
+      empty.textContent = '해당 종목에 불러온 기출문제 데이터가 없습니다.';
+      grid.append(empty);
+      updateExportSummary();
+      return;
+    }
+
+    exportState.availableRounds.forEach((info) => {
+      const selected = exportState.selectedRounds.has(info.roundKey);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'exp-round-chip' + (selected ? ' selected' : '');
+      chip.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      const roundLbl = info.round ? `${info.round}회` : '회차미표기';
+      const yearLbl = info.year ? `${info.year}` : '';
+      chip.innerHTML = `<span>${escHtml(roundLbl)}</span>${yearLbl ? `<small>(${escHtml(yearLbl)})</small>` : ''}`;
+      chip.title = `${roundLbl}${yearLbl ? ` (${yearLbl}년)` : ''} · ${info.count}문항`;
+      chip.onclick = () => {
+        if (exportState.selectedRounds.has(info.roundKey)) {
+          exportState.selectedRounds.delete(info.roundKey);
+          chip.classList.remove('selected');
+          chip.setAttribute('aria-pressed', 'false');
+        } else {
+          exportState.selectedRounds.add(info.roundKey);
+          chip.classList.add('selected');
+          chip.setAttribute('aria-pressed', 'true');
+        }
+        updateExportSummary();
+      };
+      grid.append(chip);
+    });
+
+    updateExportSummary();
+  }
+
+  async function refreshExportQuestionUI(subjectCode, { preselectCurrentRound = false } = {}) {
+    exportState.subjectCode = subjectCode || state.subject;
+    exportState.availableRounds = [];
+    exportState.selectedRounds = new Set();
+
+    const grid = $('expRoundGrid');
+    grid.innerHTML = `<div class="exp-round-empty">회차 목록을 불러오는 중…</div>`;
+    $('btnExportQuestions').disabled = true;
+
+    const items = await fetchQuestionsForSubjectSilent(exportState.subjectCode);
+
+    // 사용자가 대기 중 다른 종목으로 바꿨다면 중단
+    if (exportState.subjectCode !== subjectCode && subjectCode) return;
+
+    const roundMap = new Map();
+    items.forEach((q) => {
+      const rk = String(q.round || 0);
+      if (!roundMap.has(rk)) {
+        roundMap.set(rk, { roundKey: rk, round: q.round || 0, year: q.year || 0, count: 0 });
+      }
+      const entry = roundMap.get(rk);
+      entry.count += 1;
+      if (!entry.year && q.year) entry.year = q.year;
+    });
+
+    const rounds = [...roundMap.values()].sort((a, b) => (b.round - a.round) || (b.year - a.year));
+    exportState.availableRounds = rounds;
+
+    if (preselectCurrentRound && exportState.subjectCode === state.subject && state.round !== 'ALL') {
+      const curKey = String(state.round);
+      if (roundMap.has(curKey)) exportState.selectedRounds.add(curKey);
+    }
+
+    renderExportRoundChips();
+  }
+
+  function populateExportSubjectSelect() {
+    const sel = $('expSubject');
+    sel.replaceChildren();
+    SUBJECTS.forEach((s) => {
+      const opt = document.createElement('option');
+      opt.value = s.code;
+      opt.textContent = s.fullName;
+      sel.append(opt);
+    });
+    sel.value = state.subject;
+  }
+
+  $('expSubject').onchange = () => {
+    refreshExportQuestionUI($('expSubject').value, { preselectCurrentRound: true });
+  };
+
+  $('btnExpRoundAll').onclick = () => {
+    exportState.selectedRounds = new Set(exportState.availableRounds.map((r) => r.roundKey));
+    renderExportRoundChips();
+  };
+
+  $('btnExpRoundClear').onclick = () => {
+    exportState.selectedRounds.clear();
+    renderExportRoundChips();
+  };
+
+  $('btnExportQuestions').onclick = () => {
+    const subj = SUBJECTS.find((s) => s.code === exportState.subjectCode) || SUBJECTS[0];
+    const items = state.questionsBySubject[subj.code] || [];
+    if (!exportState.selectedRounds.size) {
+      return showToast('내보낼 시험회차를 선택해 주세요.');
+    }
+
+    const filtered = items
+      .filter((q) => exportState.selectedRounds.has(String(q.round || 0)))
+      .map((q) => {
+        const row = {
+          출제연도: q.year,
+          시행회차: q.round,
+          과목번호: q.period,
+          문제번호: q.qNo,
+          배점: q.score,
+          문제: q.text
+        };
+        if (q.hasImage) row.has_image = true;
+        return row;
+      });
+
+    if (!filtered.length) {
+      return showToast('선택한 회차에 해당하는 기출문제가 없습니다.');
+    }
+
+    const sortedRounds = [...exportState.selectedRounds]
+      .map((r) => Number(r))
+      .sort((a, b) => b - a);
+
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}`;
+
+    let roundTag = '';
+    if (sortedRounds.length === exportState.availableRounds.length && exportState.availableRounds.length > 1) {
+      roundTag = '전체';
+    } else if (sortedRounds.length <= 3) {
+      roundTag = sortedRounds.map((r) => (r ? `${r}회` : '회차미표기')).join('_');
+    } else {
+      const head = sortedRounds[0] ? `${sortedRounds[0]}회` : '회차미표기';
+      roundTag = `${head}외${sortedRounds.length - 1}회`;
+    }
+
+    const fileName = `${subj.fullName}_${roundTag}_${stamp}.json`;
+    const payload = {
+      subject: subj.fullName,
+      rounds: sortedRounds,
+      exported_at: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`,
+      total_count: filtered.length,
+      questions: filtered
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    showToast(`${subj.fullName} ${sortedRounds.length}개 회차 (${filtered.length}문항) JSON을 내보냈습니다.`);
+  };
+
   function openSettings(tab = 'ai') {
     $('setDefaultProvider').value = cfg.defaultProvider || 'gemini';
     $('setGeminiKey').value = cfg.geminiKey || '';
@@ -2781,6 +3118,8 @@
     $('setJsonPath').value = (cfg.customJsonPaths && cfg.customJsonPaths[state.subject]) || subj.jsonCandidates[0];
     $('fbTestMsg').textContent = '';
     updateStatusPills();
+    populateExportSubjectSelect();
+    refreshExportQuestionUI(state.subject, { preselectCurrentRound: true });
     switchTab(tab);
     $('dSet').showModal();
   }
@@ -2888,6 +3227,9 @@
     storage.del('json:' + state.subject);
     await loadSubjectData(state.subject);
     renderAll({ reset: true });
+    if ($('dSet').open) {
+      refreshExportQuestionUI($('expSubject').value, { preselectCurrentRound: true });
+    }
     showToast('로컬 JSON 캐시를 초기화했습니다.');
   };
 
