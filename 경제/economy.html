@@ -4,29 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>happy123bright — 경제 · 투자 대시보드</title>
-    <meta name="description" content="FRED 매크로 지표 순환 사이클과 발표 일정을 한눈에 보는 위젯" />
+    <meta name="description" content="FRED 매크로 지표 순환 사이클과 발표 일정을 한눈에 보는 대시보드" />
 
-    <!-- PWA: 홈 화면에 추가 시 아이콘·독립 실행(standalone)으로 동작 -->
     <link rel="manifest" href="/경제/manifest.webmanifest" />
     <meta name="theme-color" content="#0c1426" />
     <link rel="icon" type="image/png" sizes="32x32" href="/경제/icons/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/경제/icons/icon-192.png" />
 
-    <!-- iOS: manifest 미지원이라 별도 메타 태그로 홈 화면 추가 지원 -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="happy123bright" />
     <link rel="apple-touch-icon" href="/경제/icons/apple-touch-icon.png" />
 
     <script>
-      // 위젯 모드 진입 시 초기 깜빡임 없이 다크 테마 클래스 적용
       (function () {
         var isWidget =
-          location.pathname.indexOf('/widget') === 0 ||
-          new URLSearchParams(location.search).get('view') === 'widget';
-        if (isWidget) {
-          document.documentElement.classList.add('is-widget');
-        }
+          location.pathname.indexOf("/widget") === 0 ||
+          new URLSearchParams(location.search).get("view") === "widget";
+        if (isWidget) document.documentElement.classList.add("is-widget");
       })();
     </script>
 
@@ -34,31 +29,52 @@
       :root {
         --bg: #f4f6f9;
         --card: #ffffff;
+        --card-soft: #f8fafc;
         --border: #e5e7eb;
         --text: #0f172a;
-        --sub: #475569;
+        --sub: #64748b;
         --accent: #1d4ed8;
         --chip-bg: #eef2f7;
+        --good: #16a34a;
+        --bad: #dc2626;
+        --neutral: #94a3b8;
+        --u1: #ef4444;
+        --u2: #f97316;
+        --u3: #eab308;
+        --err-bg: #fef2f2;
+        --err-border: #fecaca;
+        --err-text: #b91c1c;
         --font-sans: -apple-system, BlinkMacSystemFont, "SamsungOne", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif;
       }
 
       html.is-widget {
         --bg: #0c1426;
-        --card: #0d1117;
-        --border: #1f2937;
+        --card: #111827;
+        --card-soft: #161f33;
+        --border: #243045;
         --text: #f1f5f9;
-        --sub: #a5b4c4;
+        --sub: #94a3b8;
         --accent: #2563eb;
-        --chip-bg: #161b22;
+        --chip-bg: #1e293b;
+        --good: #22c55e;
+        --bad: #f87171;
+        --neutral: #64748b;
+        --err-bg: rgba(220, 38, 38, 0.14);
+        --err-border: rgba(248, 113, 113, 0.45);
+        --err-text: #fca5a5;
       }
 
+      * { box-sizing: border-box; }
       html, body {
+        margin: 0;
+        padding: 0;
         background: var(--bg);
         color: var(--text);
         font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
       }
 
-      /* 공통 상단 바 (nav.html / english_chunks_all_a4.html / major.html 테마 일치) */
+      /* 공통 상단 바 */
       .top-bar {
         position: sticky;
         top: 0;
@@ -69,13 +85,9 @@
         transition: transform 0.22s ease;
         will-change: transform;
       }
-
-      .top-bar.nav-hidden {
-        transform: translateY(-105%);
-      }
-
+      .top-bar.nav-hidden { transform: translateY(-105%); }
       .top-bar-inner {
-        max-width: 1400px;
+        max-width: 1120px;
         margin: 0 auto;
         display: flex;
         align-items: center;
@@ -83,20 +95,10 @@
         gap: 8px;
         min-height: 26px;
       }
+      html.is-widget .top-bar-inner { max-width: 480px; }
+      .top-bar-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
 
-      html.is-widget .top-bar-inner {
-        max-width: 480px;
-      }
-
-      .top-bar-left {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        min-width: 0;
-      }
-
-      /* nav.html 공통 메뉴 스타일 */
-      .site-nav {
+      .site-nav, .view-switch {
         display: inline-flex;
         align-items: center;
         background: var(--chip-bg);
@@ -106,43 +108,7 @@
         gap: 1.5px;
         flex-shrink: 0;
       }
-
-      .site-nav a {
-        font-family: var(--font-sans);
-        font-size: 10px;
-        font-weight: 700;
-        line-height: 1.2;
-        padding: 3px 6px;
-        border-radius: 4.5px;
-        color: var(--sub);
-        text-decoration: none;
-        white-space: nowrap;
-        transition: background 0.15s ease, color 0.15s ease;
-      }
-
-      .site-nav a:hover {
-        color: var(--text);
-      }
-
-      .site-nav a.active {
-        background: var(--accent);
-        color: #ffffff;
-      }
-
-      /* 우측 대시보드 / 위젯 전환 칩 (site-nav 동일 테마) */
-      .view-switch {
-        display: inline-flex;
-        align-items: center;
-        background: var(--chip-bg);
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        padding: 1.5px;
-        gap: 1.5px;
-        flex-shrink: 0;
-      }
-
-      .view-switch a {
-        font-family: var(--font-sans);
+      .site-nav a, .view-switch a {
         font-size: 10px;
         font-weight: 700;
         line-height: 1.2;
@@ -151,93 +117,542 @@
         color: var(--sub);
         text-decoration: none;
         white-space: nowrap;
-        transition: background 0.15s ease, color 0.15s ease;
       }
-
-      .view-switch a:hover {
-        color: var(--text);
-      }
-
-      .view-switch a.active {
+      .site-nav a.active, .view-switch a.active {
         background: var(--accent);
         color: #ffffff;
       }
 
-      /* React 대시보드 상단 첫 줄을 nav.html 테마와 조화롭게 맞춤 */
-      .eco-top-row {
+      /* 메인 컨테이너 */
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 10px 8px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      html.is-widget .wrap { max-width: 480px; padding: 8px 8px 24px; gap: 8px; }
+
+      .panel {
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 8px 10px;
-        margin-bottom: 12px;
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+
+      /* 상단 대시보드 헤더 */
+      .dash-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
         flex-wrap: wrap;
-        font-family: var(--font-sans);
+        padding: 8px 12px;
       }
-
-      .eco-top-title-wrap {
+      .dash-title-wrap {
         display: flex;
         align-items: baseline;
-        gap: 6px;
+        gap: 7px;
         flex-wrap: wrap;
-        min-width: 0;
       }
-
-      .eco-top-title {
+      .dash-title {
         font-size: 14px;
-        font-weight: 700;
-        color: var(--text);
-        letter-spacing: -0.01em;
+        font-weight: 800;
+        letter-spacing: -0.02em;
       }
-
-      .eco-top-sub {
-        font-size: 10.5px;
-        color: var(--sub);
-      }
-
-      .eco-top-actions {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-      }
-
-      .eco-signal-chip {
+      .dash-sub { font-size: 10.5px; color: var(--sub); }
+      .dash-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .sig-pill {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        background: var(--chip-bg);
-        border: 1px solid var(--border);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 8px;
         border-radius: 6px;
-        padding: 2px 7px;
-        font-family: var(--font-sans);
+        border: 1px solid var(--border);
+        background: var(--card-soft);
+      }
+      .sig-pill.g { color: var(--good); background: rgba(22, 163, 74, 0.08); border-color: rgba(22, 163, 74, 0.25); }
+      .sig-pill.b { color: var(--bad); background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.25); }
+      .sig-pill.n { color: var(--sub); }
+
+      .btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--card-soft);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .btn:disabled { opacity: 0.55; cursor: default; }
+
+      /* 오류 배너 */
+      .err-box {
+        display: none;
+        background: var(--err-bg);
+        border: 1px solid var(--err-border);
+        color: var(--err-text);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .err-box.show { display: block; }
+      .err-box strong { display: block; margin-bottom: 2px; }
+
+      /* 섹션 헤더 */
+      .sec-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .sec-title-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .sec-title { font-size: 12.5px; font-weight: 800; }
+      .badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--accent);
+        border: 1px solid rgba(37, 99, 235, 0.28);
+      }
+      .range-txt { font-size: 11px; color: var(--sub); font-variant-numeric: tabular-nums; }
+      .cal-nav { display: inline-flex; gap: 4px; }
+
+      /* 3주 달력 (두 번째 사진 스타일) */
+      .cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        border-top: 1px solid var(--border);
+        border-left: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .cal-dow {
+        text-align: center;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--sub);
+        background: var(--card-soft);
+        padding: 4px 2px;
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+      .cal-dow.sun { color: #dc2626; }
+      .cal-dow.sat { color: #2563eb; }
+
+      .cal-cell {
+        min-height: 62px;
+        padding: 3px 4px 4px;
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        background: var(--card);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        position: relative;
+      }
+      .cal-cell.today {
+        background: rgba(37, 99, 235, 0.08);
+        box-shadow: inset 0 0 0 1.5px #2563eb;
+      }
+      .cal-day-num {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--sub);
+        text-align: right;
+        line-height: 1.1;
+        margin-bottom: 1px;
+        font-variant-numeric: tabular-nums;
+      }
+      .cal-cell.sun .cal-day-num { color: #ef4444; }
+      .cal-cell.sat .cal-day-num { color: #2563eb; }
+      .cal-cell.today .cal-day-num { color: #1d4ed8; font-weight: 900; }
+
+      .cal-ev {
+        font-size: 9px;
+        line-height: 1.25;
+        padding: 1.5px 4px;
+        border-radius: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 600;
+        border-left: 2px solid var(--border);
+        background: var(--card-soft);
+        color: var(--sub);
+      }
+      .cal-ev.done { opacity: 0.65; }
+      .cal-ev.u1 { border-left-color: var(--u1); background: rgba(239, 68, 68, 0.1); color: #b91c1c; }
+      .cal-ev.u2 { border-left-color: var(--u2); background: rgba(249, 115, 22, 0.1); color: #c2410c; }
+      .cal-ev.u3 { border-left-color: var(--u3); background: rgba(234, 179, 8, 0.12); color: #a16207; }
+      html.is-widget .cal-ev.u1 { color: #fca5a5; }
+      html.is-widget .cal-ev.u2 { color: #fdba74; }
+      html.is-widget .cal-ev.u3 { color: #fde047; }
+
+      .cal-legend {
+        margin-top: 7px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 10px;
+        color: var(--sub);
+      }
+      .cal-legend-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .lg-item { display: inline-flex; align-items: center; gap: 4px; }
+      .lg-sq { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+      /* 지표 카드 (미니 차트 + 좌측 컬러바) */
+      .ind-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--grp-color, #64748b);
+        border-radius: 6px;
+        padding: 5px 6px 4px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+        text-align: left;
+        width: 100%;
+        color: inherit;
+        font-family: inherit;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .ind-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      }
+      .ind-card.soon-u1 { border-color: var(--u1); box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25); }
+      .ind-card.soon-u2 { border-color: var(--u2); box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.25); }
+      .ind-card.soon-u3 { border-color: var(--u3); box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.25); }
+
+      .ind-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .ind-name {
+        font-size: 10.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sig-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: var(--neutral);
+      }
+      .sig-dot.good { background: var(--good); }
+      .sig-dot.bad { background: var(--bad); }
+
+      .ind-val-row {
+        display: flex;
+        align-items: baseline;
+        gap: 3px;
+        line-height: 1.15;
+      }
+      .ind-val {
+        font-size: 13px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+      }
+      .ind-unit { font-size: 9.5px; color: var(--sub); }
+
+      .ind-deltas {
+        font-size: 9px;
+        color: var(--sub);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ind-spark {
+        width: 100%;
+        height: 24px;
+        display: block;
+        margin-top: 1px;
       }
 
-      .eco-widget-btn {
-        font-family: var(--font-sans) !important;
-        font-size: 10.5px !important;
-        font-weight: 700 !important;
-        height: 24px !important;
-        padding: 0 8px !important;
-        border-radius: 6px !important;
-        background: var(--chip-bg) !important;
-        border-color: var(--border) !important;
-        color: var(--sub) !important;
-        box-shadow: none !important;
+      /* 그룹별 컬러 변수 */
+      .g-1 { --grp-color: #3b82f6; }
+      .g-2 { --grp-color: #ef4444; }
+      .g-3 { --grp-color: #d97706; }
+      .g-4 { --grp-color: #92400e; }
+      .g-5 { --grp-color: #0d9488; }
+      .g-6 { --grp-color: #16a34a; }
+      .g-cross { --grp-color: #6366f1; }
+
+      /* 원형 6단계 순환 사이클 (모바일에서도 비율 그대로 자동 스케일) */
+      .cycle-viewport {
+        width: 100%;
+        overflow: hidden;
+      }
+      .cycle-canvas {
+        width: 920px;
+        margin: 0 auto;
+        transform-origin: top left;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .grp-title {
+        font-size: 10.5px;
+        font-weight: 800;
+        color: var(--sub);
+        text-align: center;
+        margin-bottom: 5px;
+      }
+      .row-top-cards {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+        width: 680px;
+        margin: 0 auto;
+      }
+      .row-bottom-cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        width: 550px;
+        margin: 0 auto;
+      }
+      .cycle-mid {
+        display: grid;
+        grid-template-columns: 164px 568px 164px;
+        gap: 12px;
+        align-items: center;
+      }
+      .side-col {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .card-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
       }
 
-      .eco-widget-btn:hover {
-        background: var(--accent) !important;
-        border-color: var(--accent) !important;
-        color: #ffffff !important;
+      /* 중앙 원형 다이어그램 */
+      .ring-stage {
+        position: relative;
+        width: 568px;
+        height: 492px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
+      .ring-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .step-pill {
+        position: relative;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 78px;
+        padding: 8px 10px 6px;
+        border-radius: 10px;
+        border: 1.5px solid;
+        font-size: 11px;
+        font-weight: 800;
+        background: var(--card);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      }
+      .step-num {
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 9.5px;
+        font-weight: 800;
+      }
+      .s1 { border-color: #4f46e5; color: #3730a3; background: #eef2ff; } .s1 .step-num { background: #4f46e5; }
+      .s2 { border-color: #dc2626; color: #991b1b; background: #fef2f2; } .s2 .step-num { background: #dc2626; }
+      .s3 { border-color: #d97706; color: #92400e; background: #fffbeb; } .s3 .step-num { background: #d97706; }
+      .s4 { border-color: #92400e; color: #78350f; background: #fef3c7; } .s4 .step-num { background: #92400e; }
+      .s5 { border-color: #0d9488; color: #115e59; background: #f0fdfa; } .s5 .step-num { background: #0d9488; }
+      .s6 { border-color: #16a34a; color: #166534; background: #f0fdf4; } .s6 .step-num { background: #16a34a; }
+
+      .node-pos { position: absolute; z-index: 2; }
+      .node-1 { top: 10px; left: 50%; transform: translateX(-50%); }
+      .node-2 { top: 124px; left: 10px; }
+      .node-4 { bottom: 124px; left: 10px; }
+      .node-3 { bottom: 10px; left: 50%; transform: translateX(-50%); }
+      .node-5 { top: 124px; right: 10px; }
+      .node-6 { bottom: 124px; right: 10px; }
+
+      .cross-box {
+        position: relative;
+        z-index: 3;
+        width: 288px;
+      }
+      .cross-head { text-align: center; margin-bottom: 6px; }
+      .cross-pill {
+        display: inline-block;
+        padding: 3px 12px;
+        border-radius: 999px;
+        border: 1.5px solid #6366f1;
+        color: #4338ca;
+        font-size: 11px;
+        font-weight: 800;
+        background: #eef2ff;
+      }
+      .cross-sub { font-size: 9.5px; color: var(--sub); margin-top: 3px; }
+      .cross-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      /* 위젯 전용 다크 스택 뷰 */
+      .cycle-widget { display: none; flex-direction: column; gap: 8px; }
+      .w-group {
+        background: var(--card-soft);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px;
+      }
+      .w-group-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+      .w-dot {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        color: #fff;
+        font-size: 9.5px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+      }
+      .w-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      html.is-widget .cycle-viewport { display: none; }
+      html.is-widget .cycle-widget { display: flex; }
+      html.is-widget .tv-panel { display: none; }
+      html.is-widget .cal-panel { display: none; }
+
+      /* TradingView 히트맵 */
+      .tv-wrap {
+        width: 100%;
+        height: 460px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+      @media (max-width: 640px) { .tv-wrap { height: 360px; } }
+
+      /* 상세 차트 모달 */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background: rgba(15, 23, 42, 0.58);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal-card {
+        width: 100%;
+        max-width: 620px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      }
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .modal-title { font-size: 15px; font-weight: 800; }
+      .modal-meta { font-size: 11px; color: var(--sub); margin-top: 2px; }
+      .modal-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+      .period-tabs { display: inline-flex; gap: 4px; }
+      .period-tabs .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .chart-box {
+        width: 100%;
+        min-height: 220px;
+        background: var(--card-soft);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .chart-note {
+        margin-top: 8px;
+        font-size: 11px;
+        color: var(--sub);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .chart-note a { color: var(--accent); font-weight: 700; text-decoration: none; }
+      .skeleton { color: var(--sub); font-size: 12px; text-align: center; padding: 20px 0; }
     </style>
 
-    <script type="module" crossorigin src="/경제/assets/index-d3pkjshh.js"></script>
-    <link rel="stylesheet" crossorigin href="/경제/assets/index-bdondhxl.css" />
     <script src="/nav.js" defer></script>
   </head>
   <body>
@@ -253,38 +668,638 @@
       </div>
     </header>
 
-    <div id="root"></div>
+    <main class="wrap">
+      <!-- 상단 타이틀 -->
+      <section class="panel dash-head">
+        <div class="dash-title-wrap">
+          <span class="dash-title">📊 매크로 지표 대시보드</span>
+          <span class="dash-sub" id="updatedText">FRED 기준 · 직전 분기 대비 시그널</span>
+        </div>
+        <div class="dash-actions">
+          <span class="sig-pill g" id="pillGood" style="display:none;">● 강세 <span id="cntGood">0</span></span>
+          <span class="sig-pill b" id="pillBad" style="display:none;">● 약세 <span id="cntBad">0</span></span>
+          <span class="sig-pill n" id="pillNeutral" style="display:none;">● 중립 <span id="cntNeutral">0</span></span>
+          <button type="button" class="btn" id="btnRefresh" title="최신 데이터 새로고침">↻</button>
+          <a class="btn" id="btnToggleMode" href="/경제/economy.html?view=widget">⊞ 위젯 보기</a>
+        </div>
+      </section>
+
+      <!-- 오류 메시지 -->
+      <section class="err-box" id="errorBox">
+        <strong>데이터 로드 오류</strong>
+        <span id="errorText"></span>
+      </section>
+
+      <!-- 지표 발표 일정 (3주 달력) -->
+      <section class="panel cal-panel">
+        <div class="sec-head">
+          <div class="sec-title-group">
+            <span class="sec-title">📅 지표 발표 일정</span>
+            <span class="badge" id="calBadge">이번 주</span>
+            <span class="range-txt" id="calRange">—</span>
+          </div>
+          <div class="cal-nav">
+            <button type="button" class="btn" id="btnPrevWeek" aria-label="이전 주">&lt;</button>
+            <button type="button" class="btn" id="btnTodayWeek">오늘</button>
+            <button type="button" class="btn" id="btnNextWeek" aria-label="다음 주">&gt;</button>
+          </div>
+        </div>
+        <div id="calGridWrap">
+          <div class="skeleton">발표 일정을 불러오는 중...</div>
+        </div>
+        <div class="cal-legend">
+          <div class="cal-legend-row">
+            <span>발표 임박도</span>
+            <span class="lg-item"><span class="lg-sq" style="background:#ef4444"></span>24시간 이내</span>
+            <span class="lg-item"><span class="lg-sq" style="background:#f97316"></span>1~2일</span>
+            <span class="lg-item"><span class="lg-sq" style="background:#eab308"></span>2~3일</span>
+            <span class="lg-item"><span class="lg-sq" style="background:#cbd5e1"></span>발표 완료</span>
+          </div>
+          <div>매 영업일 갱신(별도 발표일 없음): 기준금리·10Y금리·10Y-2Y·실질금리·SOFR·기대물가·달러·HY스프레드·금변동성·WTI·VIX</div>
+        </div>
+      </section>
+
+      <!-- 매크로 지표 순환 사이클 -->
+      <section class="panel">
+        <div class="sec-head">
+          <span class="sec-title">매크로 지표 순환 사이클</span>
+          <span class="dash-sub">카드 클릭 → 추이 차트 &amp; FRED · 색 테두리 = 발표 임박</span>
+        </div>
+
+        <!-- 원형 순환 사이클 (대시보드: PC/모바일 공통 비율 유지) -->
+        <div class="cycle-viewport" id="cycleViewport">
+          <div class="cycle-canvas" id="cycleCanvas">
+            <div>
+              <div class="grp-title">금리·통화정책</div>
+              <div class="row-top-cards" data-group-slot="1"></div>
+            </div>
+
+            <div class="cycle-mid">
+              <div class="side-col">
+                <div>
+                  <div class="grp-title">물가·기대인플레이션</div>
+                  <div class="card-stack" data-group-slot="2"></div>
+                </div>
+                <div>
+                  <div class="grp-title">고용</div>
+                  <div class="card-stack" data-group-slot="4"></div>
+                </div>
+              </div>
+
+              <div class="ring-stage">
+                <svg class="ring-svg" viewBox="0 0 568 492" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"></path>
+                    </marker>
+                  </defs>
+                  <!-- 그룹 ↔ 노드 점선 연결 -->
+                  <line x1="284" y1="0" x2="284" y2="12" stroke="#4f46e5" stroke-width="1.3" stroke-dasharray="3 3" />
+                  <line x1="284" y1="480" x2="284" y2="492" stroke="#d97706" stroke-width="1.3" stroke-dasharray="3 3" />
+                  <line x1="0" y1="142" x2="12" y2="142" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 3" />
+                  <line x1="0" y1="350" x2="12" y2="350" stroke="#92400e" stroke-width="1.3" stroke-dasharray="3 3" />
+                  <line x1="556" y1="142" x2="568" y2="142" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="3 3" />
+                  <line x1="556" y1="350" x2="568" y2="350" stroke="#16a34a" stroke-width="1.3" stroke-dasharray="3 3" />
+
+                  <!-- 1 → 5 → 6 → 3 → 4 → 2 → 1 시계방향 화살표 -->
+                  <path d="M 336 32 Q 446 48 494 114" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)" />
+                  <path d="M 526 176 Q 538 246 526 316" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)" />
+                  <path d="M 494 378 Q 446 444 336 460" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)" />
+                  <path d="M 232 460 Q 122 444 74 378" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)" />
+                  <path d="M 42 316 Q 30 246 42 176" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)" />
+                  <path d="M 74 114 Q 122 48 232 32" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)" />
+                </svg>
+
+                <div class="node-pos node-1"><span class="step-pill s1"><span class="step-num">1</span>통화정책</span></div>
+                <div class="node-pos node-2"><span class="step-pill s2"><span class="step-num">2</span>물가</span></div>
+                <div class="node-pos node-3"><span class="step-pill s3"><span class="step-num">3</span>성장·생산</span></div>
+                <div class="node-pos node-4"><span class="step-pill s4"><span class="step-num">4</span>고용</span></div>
+                <div class="node-pos node-5"><span class="step-pill s5"><span class="step-num">5</span>유동성</span></div>
+                <div class="node-pos node-6"><span class="step-pill s6"><span class="step-num">6</span>신용여건</span></div>
+
+                <div class="cross-box">
+                  <div class="cross-head">
+                    <span class="cross-pill">⟳ 교차요인</span>
+                    <div class="cross-sub">원자재 · 심리 · 변동성 · 사이클 전반에 작용</div>
+                  </div>
+                  <div class="cross-grid" data-group-slot="cross"></div>
+                </div>
+              </div>
+
+              <div class="side-col">
+                <div>
+                  <div class="grp-title">유동성·달러</div>
+                  <div class="card-stack" data-group-slot="5"></div>
+                </div>
+                <div>
+                  <div class="grp-title">신용·금융여건</div>
+                  <div class="card-stack" data-group-slot="6"></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="grp-title">성장·생산</div>
+              <div class="row-bottom-cards" data-group-slot="3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 위젯 모드 전용 뷰 -->
+        <div class="cycle-widget" id="cycleWidget"></div>
+      </section>
+
+      <!-- TradingView 나스닥 100 히트맵 -->
+      <section class="panel tv-panel">
+        <div class="sec-head">
+          <span class="sec-title">나스닥 100 히트맵 (TradingView)</span>
+        </div>
+        <div class="tv-wrap" id="tvHeatmap"></div>
+      </section>
+    </main>
+
+    <!-- 상세 추이 차트 모달 -->
+    <div class="modal-backdrop" id="chartModal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="modal-title" id="mTitle">—</div>
+            <div class="modal-meta" id="mMeta">—</div>
+          </div>
+          <button type="button" class="btn" id="btnCloseModal">닫기</button>
+        </div>
+        <div class="modal-toolbar">
+          <div class="period-tabs" id="periodTabs">
+            <button type="button" class="btn" data-years="1">1년</button>
+            <button type="button" class="btn active" data-years="3">3년</button>
+            <button type="button" class="btn" data-years="5">5년</button>
+          </div>
+          <span class="dash-sub" id="mLatest">—</span>
+        </div>
+        <div class="chart-box" id="chartBox">
+          <div class="skeleton">차트를 불러오는 중...</div>
+        </div>
+        <div class="chart-note">
+          <span id="mFormula"></span>
+          <a id="mFredLink" href="#" target="_blank" rel="noopener noreferrer">FRED 원문 보기 ↗</a>
+        </div>
+      </div>
+    </div>
 
     <script>
       (function () {
-        var isWidget = document.documentElement.classList.contains('is-widget');
-        var dashBtn = document.getElementById('btnViewDash');
-        var widgetBtn = document.getElementById('btnViewWidget');
+        var isWidget = document.documentElement.classList.contains("is-widget");
+        var dashBtn = document.getElementById("btnViewDash");
+        var widgetBtn = document.getElementById("btnViewWidget");
+        var toggleBtn = document.getElementById("btnToggleMode");
         if (dashBtn && widgetBtn) {
-          dashBtn.classList.toggle('active', !isWidget);
-          widgetBtn.classList.toggle('active', isWidget);
+          dashBtn.classList.toggle("active", !isWidget);
+          widgetBtn.classList.toggle("active", isWidget);
+        }
+        if (toggleBtn) {
+          toggleBtn.href = isWidget ? "/경제/economy.html" : "/경제/economy.html?view=widget";
+          toggleBtn.textContent = isWidget ? "대시보드" : "⊞ 위젯 보기";
         }
 
-        // 아래로 스크롤 시 상단 바 숨김, 위로 스크롤 시 다시 표시
-        var bar = document.getElementById('siteTopbar');
+        // 스크롤 시 상단 바 자동 숨김/표시
+        var bar = document.getElementById("siteTopbar");
         var lastY = window.scrollY || 0;
         var ticking = false;
-        window.addEventListener('scroll', function () {
+        window.addEventListener("scroll", function () {
           if (ticking) return;
           ticking = true;
           requestAnimationFrame(function () {
             var y = window.scrollY || 0;
-            if (y <= 12) {
-              bar.classList.remove('nav-hidden');
-            } else if (y > lastY + 8) {
-              bar.classList.add('nav-hidden');
-            } else if (y < lastY - 8) {
-              bar.classList.remove('nav-hidden');
-            }
+            if (y <= 12) bar.classList.remove("nav-hidden");
+            else if (y > lastY + 8) bar.classList.add("nav-hidden");
+            else if (y < lastY - 8) bar.classList.remove("nav-hidden");
             lastY = y;
             ticking = false;
           });
         }, { passive: true });
+
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("/경제/sw.js", { scope: "/" }).catch(function () {});
+        }
+
+        var GROUPS = [
+          { id: "1", num: "1", color: "#4f46e5", name: "금리·통화정책" },
+          { id: "2", num: "2", color: "#dc2626", name: "물가·기대인플레이션" },
+          { id: "3", num: "3", color: "#d97706", name: "성장·생산" },
+          { id: "4", num: "4", color: "#92400e", name: "고용" },
+          { id: "5", num: "5", color: "#0d9488", name: "유동성·달러" },
+          { id: "6", num: "6", color: "#16a34a", name: "신용·금융여건" },
+          { id: "cross", num: "★", color: "#6366f1", name: "교차요인" },
+        ];
+
+        var state = {
+          items: [],
+          soonMap: {},
+          weekOffset: 0,
+          modalItem: null,
+          modalYears: 3,
+        };
+
+        function fmtNum(val, digits) {
+          if (val == null || Number.isNaN(val)) return "—";
+          return Number(val).toLocaleString("en-US", {
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits,
+          });
+        }
+
+        function fmtDelta(val, digits) {
+          if (val == null || Number.isNaN(val)) return "—";
+          var sign = val > 0 ? "+" : "";
+          var abs = Math.abs(val);
+          var d = abs >= 1000 ? 0 : digits >= 2 ? 2 : 1;
+          return sign + Number(val).toFixed(d);
+        }
+
+        function sparkSVG(values, signal) {
+          if (!values || values.length < 2) {
+            return '<svg class="ind-spark" viewBox="0 0 120 26"></svg>';
+          }
+          var minV = Math.min.apply(null, values);
+          var maxV = Math.max.apply(null, values);
+          if (minV === maxV) { minV -= 1; maxV += 1; }
+          var span = maxV - minV;
+          minV -= span * 0.08;
+          maxV += span * 0.08;
+
+          var W = 120, H = 26;
+          var pts = values.map(function (v, i) {
+            var x = (i / (values.length - 1)) * W;
+            var y = 2 + (1 - (v - minV) / (maxV - minV)) * (H - 4);
+            return x.toFixed(1) + "," + y.toFixed(1);
+          });
+          var line = "M " + pts.join(" L ");
+          var area = line + " L " + W + "," + H + " L 0," + H + " Z";
+          var stroke = signal === "good" ? "#16a34a" : signal === "bad" ? "#dc2626" : "#94a3b8";
+
+          return (
+            '<svg class="ind-spark" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+              '<path d="' + area + '" fill="' + stroke + '" fill-opacity="0.14"></path>' +
+              '<path d="' + line + '" fill="none" stroke="' + stroke + '" stroke-width="1.4" stroke-linejoin="round"></path>' +
+            "</svg>"
+          );
+        }
+
+        function cardHTML(item) {
+          var urgency = state.soonMap[item.id] ? " soon-" + state.soonMap[item.id] : "";
+          return (
+            '<button type="button" class="ind-card g-' + item.group + urgency + '" data-id="' + item.id + '">' +
+              '<div class="ind-top">' +
+                '<span class="ind-name">' + item.label + "</span>" +
+                '<span class="sig-dot ' + (item.signal || "neutral") + '"></span>' +
+              "</div>" +
+              '<div class="ind-val-row">' +
+                '<span class="ind-val">' + fmtNum(item.value, item.digits) + "</span>" +
+                '<span class="ind-unit">' + item.unit + "</span>" +
+              "</div>" +
+              '<div class="ind-deltas">Q ' + fmtDelta(item.qDelta, item.digits) + " Y " + fmtDelta(item.yDelta, item.digits) + "</div>" +
+              sparkSVG(item.spark, item.signal) +
+            "</button>"
+          );
+        }
+
+        // 화면 폭에 맞춰 원형 6단계 사이클을 비율 그대로 축소/적합
+        function fitCycleCanvas() {
+          if (isWidget) return;
+          var vp = document.getElementById("cycleViewport");
+          var cv = document.getElementById("cycleCanvas");
+          if (!vp || !cv) return;
+          var avail = vp.clientWidth;
+          var baseW = 920;
+          if (avail < baseW && avail > 100) {
+            var s = avail / baseW;
+            cv.style.margin = "0";
+            cv.style.transform = "scale(" + s + ")";
+            vp.style.height = Math.ceil(cv.offsetHeight * s) + "px";
+          } else {
+            cv.style.margin = "0 auto";
+            cv.style.transform = "none";
+            vp.style.height = "auto";
+          }
+        }
+        window.addEventListener("resize", fitCycleCanvas);
+
+        function renderAllCards() {
+          var byGroup = {};
+          GROUPS.forEach(function (g) { byGroup[g.id] = []; });
+          state.items.forEach(function (item) {
+            if (byGroup[item.group]) byGroup[item.group].push(item);
+          });
+
+          document.querySelectorAll("[data-group-slot]").forEach(function (el) {
+            var gid = el.getAttribute("data-group-slot");
+            el.innerHTML = (byGroup[gid] || []).map(cardHTML).join("");
+          });
+
+          var wWrap = document.getElementById("cycleWidget");
+          if (wWrap) {
+            wWrap.innerHTML = GROUPS.map(function (g) {
+              var cards = (byGroup[g.id] || []).map(cardHTML).join("");
+              return (
+                '<div class="w-group">' +
+                  '<div class="w-group-title">' +
+                    '<span class="w-dot" style="background:' + g.color + '">' + g.num + "</span>" +
+                    g.name +
+                  "</div>" +
+                  '<div class="w-grid">' + cards + "</div>" +
+                "</div>"
+              );
+            }).join("");
+          }
+
+          document.querySelectorAll(".ind-card").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var id = btn.getAttribute("data-id");
+              var item = state.items.find(function (x) { return x.id === id; });
+              if (item) openModal(item);
+            });
+          });
+
+          requestAnimationFrame(fitCycleCanvas);
+        }
+
+        function showError(msg) {
+          var box = document.getElementById("errorBox");
+          document.getElementById("errorText").textContent = msg;
+          box.classList.add("show");
+        }
+        function hideError() {
+          document.getElementById("errorBox").classList.remove("show");
+        }
+
+        async function loadSnapshots(forceRefresh) {
+          var btn = document.getElementById("btnRefresh");
+          btn.disabled = true;
+          hideError();
+
+          try {
+            var url = "/invest/indicator-snapshots" + (forceRefresh ? "?refresh=1" : "");
+            var res = await fetch(url);
+            var data = await res.json().catch(function () { return {}; });
+            if (!res.ok) {
+              throw new Error(data.error || "HTTP " + res.status + " — Worker(/invest/indicator-snapshots) 응답을 확인하세요.");
+            }
+            state.items = data.items || [];
+            renderAllCards();
+
+            if (data.summary) {
+              document.getElementById("cntGood").textContent = data.summary.good;
+              document.getElementById("cntBad").textContent = data.summary.bad;
+              document.getElementById("cntNeutral").textContent = data.summary.neutral;
+              document.getElementById("pillGood").style.display = "inline-flex";
+              document.getElementById("pillBad").style.display = "inline-flex";
+              document.getElementById("pillNeutral").style.display = "inline-flex";
+            }
+            if (data.updatedAt) {
+              var dt = new Date(data.updatedAt);
+              var ts = dt.toLocaleString("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+              document.getElementById("updatedText").textContent = "FRED 기준 · 직전 분기 대비 시그널 (" + ts + ")";
+            }
+          } catch (err) {
+            showError(err.message || String(err));
+          } finally {
+            btn.disabled = false;
+          }
+        }
+
+        // 3주 달력 범위 계산 (지난주 일요일 ~ 다음주 토요일 = 21일)
+        function localISO(d) {
+          return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        }
+
+        function getThreeWeekGrid(offsetWeeks) {
+          var now = new Date();
+          var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          var base = new Date(today);
+          base.setDate(today.getDate() + offsetWeeks * 7);
+          var curSun = new Date(base);
+          curSun.setDate(base.getDate() - base.getDay());
+          var start = new Date(curSun);
+          start.setDate(curSun.getDate() - 7); // 지난주 일요일부터 3주
+
+          var days = [];
+          for (var i = 0; i < 21; i++) {
+            var d = new Date(start);
+            d.setDate(start.getDate() + i);
+            days.push({
+              iso: localISO(d),
+              day: d.getDate(),
+              dow: d.getDay(),
+              diffFromToday: Math.round((d.getTime() - today.getTime()) / 86400000),
+            });
+          }
+          return {
+            start: days[0].iso,
+            end: days[20].iso,
+            todayIso: localISO(today),
+            days: days,
+          };
+        }
+
+        function urgencyClass(diffDays) {
+          if (diffDays < 0) return "done";
+          if (diffDays <= 1) return "u1";
+          if (diffDays === 2) return "u2";
+          if (diffDays === 3) return "u3";
+          return "";
+        }
+
+        async function loadReleases() {
+          if (isWidget) return;
+          var grid = getThreeWeekGrid(state.weekOffset);
+          document.getElementById("calRange").textContent = grid.start.slice(5) + " ~ " + grid.end.slice(5);
+          document.getElementById("calBadge").textContent =
+            state.weekOffset === 0 ? "이번 주" : state.weekOffset > 0 ? "+" + state.weekOffset + "주" : state.weekOffset + "주";
+
+          var wrap = document.getElementById("calGridWrap");
+          try {
+            var res = await fetch("/invest/release-dates?start=" + grid.start + "&end=" + grid.end);
+            var data = await res.json().catch(function () { return {}; });
+            if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+
+            var events = data.events || [];
+            var byDate = {};
+            events.forEach(function (ev) {
+              if (!byDate[ev.date]) byDate[ev.date] = [];
+              byDate[ev.date].push(ev);
+            });
+
+            // 이번 주 기준 0~3일 이내 발표 임박 지표 카드 강조
+            if (state.weekOffset === 0) {
+              var map = {};
+              grid.days.forEach(function (cell) {
+                if (cell.diffFromToday >= 0 && cell.diffFromToday <= 3) {
+                  var uCls = urgencyClass(cell.diffFromToday);
+                  (byDate[cell.iso] || []).forEach(function (ev) {
+                    (ev.indicatorIds || []).forEach(function (id) {
+                      if (!map[id]) map[id] = uCls;
+                    });
+                  });
+                }
+              });
+              state.soonMap = map;
+              if (state.items.length) renderAllCards();
+            }
+
+            var dows = ["일", "월", "화", "수", "목", "금", "토"];
+            var html = '<div class="cal-grid">';
+            dows.forEach(function (label, idx) {
+              var cls = idx === 0 ? " sun" : idx === 6 ? " sat" : "";
+              html += '<div class="cal-dow' + cls + '">' + label + "</div>";
+            });
+
+            grid.days.forEach(function (cell) {
+              var cellCls =
+                "cal-cell" +
+                (cell.dow === 0 ? " sun" : cell.dow === 6 ? " sat" : "") +
+                (cell.iso === grid.todayIso ? " today" : "");
+              var evs = byDate[cell.iso] || [];
+              var uCls = urgencyClass(cell.diffFromToday);
+              html += '<div class="' + cellCls + '">';
+              html += '<div class="cal-day-num">' + cell.day + "</div>";
+              evs.forEach(function (ev) {
+                var txt = ev.name + (ev.time ? " " + ev.time : "");
+                html += '<div class="cal-ev ' + uCls + '" title="' + txt + '">' + txt + "</div>";
+              });
+              html += "</div>";
+            });
+            html += "</div>";
+            wrap.innerHTML = html;
+          } catch (err) {
+            wrap.innerHTML = '<div class="skeleton" style="color:var(--err-text)">발표 일정 조회 오류: ' + (err.message || err) + "</div>";
+          }
+        }
+
+        // 상세 차트 모달
+        function openModal(item) {
+          state.modalItem = item;
+          document.getElementById("mTitle").textContent = item.label + " (" + item.id + ")";
+          document.getElementById("mMeta").textContent = "기준일: " + (item.date || "—") + " · 단위: " + item.unit;
+          document.getElementById("mLatest").textContent = "최근값: " + fmtNum(item.value, item.digits) + " " + item.unit;
+          document.getElementById("mFormula").textContent = "";
+          document.getElementById("mFredLink").href = item.computed
+            ? "https://fred.stlouisfed.org/series/WALCL"
+            : "https://fred.stlouisfed.org/series/" + item.id;
+          document.getElementById("chartModal").classList.add("open");
+          loadHistory();
+        }
+
+        function closeModal() {
+          document.getElementById("chartModal").classList.remove("open");
+        }
+
+        async function loadHistory() {
+          if (!state.modalItem) return;
+          var box = document.getElementById("chartBox");
+          box.innerHTML = '<div class="skeleton">시계열 데이터를 불러오는 중...</div>';
+          try {
+            var res = await fetch("/invest/indicator-history?id=" + encodeURIComponent(state.modalItem.id) + "&years=" + state.modalYears);
+            var data = await res.json().catch(function () { return {}; });
+            if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+            document.getElementById("mFormula").textContent = data.formulaNote || "";
+            renderSvgChart(box, data.points || [], data.digits || 2);
+          } catch (err) {
+            box.innerHTML = '<div class="skeleton" style="color:var(--err-text)">' + (err.message || err) + "</div>";
+          }
+        }
+
+        function renderSvgChart(container, points, digits) {
+          if (points.length < 2) {
+            container.innerHTML = '<div class="skeleton">표시할 시계열 데이터가 부족합니다.</div>';
+            return;
+          }
+          var W = 560, H = 200, padL = 54, padR = 14, padT = 16, padB = 26;
+          var vals = points.map(function (p) { return p.value; });
+          var minV = Math.min.apply(null, vals);
+          var maxV = Math.max.apply(null, vals);
+          if (minV === maxV) { minV -= 1; maxV += 1; }
+          var span = maxV - minV;
+          minV -= span * 0.08;
+          maxV += span * 0.08;
+
+          var xOf = function (i) { return padL + (i / (points.length - 1)) * (W - padL - padR); };
+          var yOf = function (v) { return padT + (1 - (v - minV) / (maxV - minV)) * (H - padT - padB); };
+          var dPath = points.map(function (p, i) {
+            return (i === 0 ? "M" : "L") + xOf(i).toFixed(1) + " " + yOf(p.value).toFixed(1);
+          }).join(" ");
+          var areaPath = dPath + " L " + xOf(points.length - 1).toFixed(1) + " " + (H - padB) + " L " + padL + " " + (H - padB) + " Z";
+          var lastPt = points[points.length - 1];
+          var midV = (minV + maxV) / 2;
+
+          container.innerHTML =
+            '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto;display:block;">' +
+              '<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#2563eb" stop-opacity="0.25"/>' +
+                '<stop offset="100%" stop-color="#2563eb" stop-opacity="0.0"/>' +
+              "</linearGradient></defs>" +
+              '<line x1="' + padL + '" y1="' + yOf(maxV) + '" x2="' + (W - padR) + '" y2="' + yOf(maxV) + '" stroke="var(--border)" stroke-dasharray="3 3"/>' +
+              '<line x1="' + padL + '" y1="' + yOf(midV) + '" x2="' + (W - padR) + '" y2="' + yOf(midV) + '" stroke="var(--border)" stroke-dasharray="3 3"/>' +
+              '<line x1="' + padL + '" y1="' + yOf(minV) + '" x2="' + (W - padR) + '" y2="' + yOf(minV) + '" stroke="var(--border)"/>' +
+              '<path d="' + areaPath + '" fill="url(#areaGrad)"/>' +
+              '<path d="' + dPath + '" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round"/>' +
+              '<circle cx="' + xOf(points.length - 1).toFixed(1) + '" cy="' + yOf(lastPt.value).toFixed(1) + '" r="3.5" fill="#2563eb"/>' +
+              '<text x="' + (padL - 6) + '" y="' + (yOf(maxV) + 3) + '" text-anchor="end" font-size="10" fill="var(--sub)">' + fmtNum(maxV, digits) + "</text>" +
+              '<text x="' + (padL - 6) + '" y="' + (yOf(midV) + 3) + '" text-anchor="end" font-size="10" fill="var(--sub)">' + fmtNum(midV, digits) + "</text>" +
+              '<text x="' + (padL - 6) + '" y="' + (yOf(minV) + 3) + '" text-anchor="end" font-size="10" fill="var(--sub)">' + fmtNum(minV, digits) + "</text>" +
+              '<text x="' + padL + '" y="' + (H - 6) + '" text-anchor="start" font-size="10" fill="var(--sub)">' + points[0].date.slice(0, 7) + "</text>" +
+              '<text x="' + (padL + W - padR) / 2 + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="var(--sub)">' + points[Math.floor(points.length / 2)].date.slice(0, 7) + "</text>" +
+              '<text x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10" fill="var(--sub)">' + lastPt.date.slice(0, 7) + "</text>" +
+            "</svg>";
+        }
+
+        function loadTradingView() {
+          if (isWidget) return;
+          var host = document.getElementById("tvHeatmap");
+          if (!host) return;
+          var script = document.createElement("script");
+          script.src = "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js";
+          script.async = true;
+          script.textContent = JSON.stringify({
+            exchanges: [],
+            dataSource: "NASDAQ100",
+            grouping: "sector",
+            blockSize: "market_cap_basic",
+            blockColor: "change",
+            locale: "kr",
+            symbolUrl: "",
+            colorTheme: "light",
+            hasTopBar: false,
+            isDataSetEnabled: false,
+            isZoomEnabled: true,
+            hasSymbolTooltip: true,
+            isMonoSize: false,
+            width: "100%",
+            height: "100%",
+          });
+          host.appendChild(script);
+        }
+
+        document.getElementById("btnRefresh").addEventListener("click", function () { loadSnapshots(true); });
+        document.getElementById("btnPrevWeek").addEventListener("click", function () { state.weekOffset -= 1; loadReleases(); });
+        document.getElementById("btnNextWeek").addEventListener("click", function () { state.weekOffset += 1; loadReleases(); });
+        document.getElementById("btnTodayWeek").addEventListener("click", function () { state.weekOffset = 0; loadReleases(); });
+        document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+        document.getElementById("chartModal").addEventListener("click", function (e) {
+          if (e.target === this) closeModal();
+        });
+        document.getElementById("periodTabs").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-years]");
+          if (!btn) return;
+          state.modalYears = Number(btn.getAttribute("data-years"));
+          document.querySelectorAll("#periodTabs .btn").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          loadHistory();
+        });
+
+        loadSnapshots(false);
+        loadReleases();
+        loadTradingView();
       })();
     </script>
   </body>
