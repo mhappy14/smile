@@ -1758,14 +1758,8 @@
   }
 
   function selectDefaultYearAndRound(items) {
-    if (!items || !items.length) {
-      state.year = 'ALL';
-      state.round = 'ALL';
-      return;
-    }
-    const years = [...new Set(items.map((q) => q.year).filter(Boolean))].sort((a, b) => b - a);
-    state.year = years.length ? String(years[0]) : 'ALL';
-    state.round = selectLatestRoundForYear(items, state.year);
+    state.year = 'ALL';
+    state.round = 'ALL';
   }
 
   async function loadSubjectData(subjectCode) {
