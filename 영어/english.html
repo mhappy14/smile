@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0f1115">
 <title>영·한 스크립트 뷰어</title>
 <style>
-:root{--bg:#0f1115;--card:#181b22;--card2:#13161c;--line:#2a2f3a;--text:#eceef2;--sub:#98a1b0;--accent:#5b9dff;--on:#1d2a44;--ok:#4ade80;--ok-soft:rgba(74,222,128,.14);--fs:16px}
+:root{--bg:#0f1115;--card:#181b22;--card2:#13161c;--line:#2a2f3a;--border:#2a2f3a;--text:#eceef2;--sub:#98a1b0;--accent:#5b9dff;--on:#1d2a44;--ok:#4ade80;--ok-soft:rgba(74,222,128,.14);--fs:16px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:600px;margin:0 auto;padding-top:env(safe-area-inset-top)}
@@ -15,6 +15,8 @@ header{display:flex;align-items:center;gap:5px;padding:8px;flex:none;max-height:
 #bLib,#bSet{font-size:18px;padding:0 11px}
 header.hide{max-height:0;padding-top:0;padding-bottom:0;visibility:hidden}
 
+[data-theme="dark"] .site-nav-toggle{background:var(--card);border-radius:10px}
+ 
 .site-nav-slot{display:inline-flex;align-items:center;flex:none;min-height:38px}
 /* 좌측 최상단 사이트 전환 버튼 (영어 · 회화 · 전공) */
 .site-nav{display:inline-flex;align-items:center;flex:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
