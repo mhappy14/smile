@@ -34,6 +34,7 @@
     --err: #b91c1c;
     --err-soft: rgba(220, 38, 38, 0.12);
     --page-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23475569' d='M1 1l4 4 4-4' stroke='%23475569' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' fill-opacity='0'/%3E%3C/svg%3E");
   }
   [data-theme="dark"] {
     --bg: #000000;
@@ -62,6 +63,7 @@
     --err: #f87171;
     --err-soft: rgba(248, 113, 113, 0.14);
     --page-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23a5b4c4' d='M1 1l4 4 4-4' stroke='%23a5b4c4' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' fill-opacity='0'/%3E%3C/svg%3E");
   }
 
   * {
@@ -200,62 +202,72 @@
     cursor: not-allowed;
   }
 
-  /* Filter rows: 종목 / 시행연도 / 회차 */
-  .filter-row {
+  /* Single-row integrated filter bar: 종목 / 연도 / 회차 */
+  .filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+  }
+  .filter-item {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 3px 2px 3px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .filter-item:focus-within {
+    border-color: var(--accent-border);
+    box-shadow: 0 0 0 2px var(--accent-soft);
   }
   .filter-lbl {
     font-size: 9.5px;
     font-weight: 800;
     letter-spacing: -0.03em;
     flex-shrink: 0;
-    min-width: 26px;
-    text-align: center;
     background: var(--theme-bar);
     color: var(--theme-tx);
     padding: 2.5px 5px;
     border-radius: 4px;
+    line-height: 1.2;
+    white-space: nowrap;
   }
-
-  .chips {
-    display: flex;
-    gap: 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    padding: 1px 0;
+  .filter-select {
+    appearance: none;
+    -webkit-appearance: none;
     flex: 1;
     min-width: 0;
-  }
-  .chips::-webkit-scrollbar { display: none; }
-
-  .chip {
-    flex-shrink: 0;
-    white-space: nowrap;
+    width: 100%;
+    border: none;
+    background-color: transparent;
+    background-image: var(--select-arrow);
+    background-repeat: no-repeat;
+    background-position: right 4px center;
+    background-size: 9px 5px;
+    color: var(--text);
     font-family: inherit;
-    font-size: 10.5px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: -0.03em;
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--chip-bg);
-    color: var(--sub);
+    padding: 2px 16px 2px 3px;
+    line-height: 1.3;
     cursor: pointer;
-    line-height: 1.25;
+    outline: none;
     font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
   }
-  .chip.active {
-    background: var(--chip-active-bg);
-    color: var(--chip-active-tx);
-    border-color: transparent;
+  .filter-select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
-  .chip.soon {
-    opacity: 0.58;
-    border-style: dashed;
+  .filter-select option {
+    background: var(--page-bg);
+    color: var(--text);
   }
 
   /* Main container */
@@ -1066,7 +1078,10 @@
     .site-nav a { padding: 3px 5.5px; font-size: 10px; }
     .ctrl-right { gap: 2.5px; }
     .row-top .btn { padding: 4px 5.5px; font-size: 10px; }
-    .chip { font-size: 10px; padding: 2.5px 8px; }
+    .filter-bar { gap: 4px; }
+    .filter-item { gap: 3px; padding: 1.5px 2px; }
+    .filter-lbl { font-size: 9px; padding: 2px 4px; }
+    .filter-select { font-size: 10px; padding: 2px 13px 2px 2px; background-position: right 3px center; }
   }
 
   @page { size: A4 portrait; margin: 12mm 12mm; }
@@ -1097,19 +1112,19 @@
       </div>
     </div>
 
-    <div class="filter-row">
-      <span class="filter-lbl">종목</span>
-      <nav class="chips" id="subjectChips" aria-label="종목 선택"></nav>
-    </div>
-
-    <div class="filter-row">
-      <span class="filter-lbl">연도</span>
-      <nav class="chips" id="yearChips" aria-label="시행연도 선택"></nav>
-    </div>
-
-    <div class="filter-row">
-      <span class="filter-lbl">회차</span>
-      <nav class="chips" id="roundChips" aria-label="회차 선택"></nav>
+    <div class="filter-bar" role="group" aria-label="종목, 연도, 회차 선택">
+      <label class="filter-item" for="subjectSelect">
+        <span class="filter-lbl">종목</span>
+        <select class="filter-select" id="subjectSelect" aria-label="종목 선택"></select>
+      </label>
+      <label class="filter-item" for="yearSelect">
+        <span class="filter-lbl">연도</span>
+        <select class="filter-select" id="yearSelect" aria-label="시행연도 선택"></select>
+      </label>
+      <label class="filter-item" for="roundSelect">
+        <span class="filter-lbl">회차</span>
+        <select class="filter-select" id="roundSelect" aria-label="시행회차 선택"></select>
+      </label>
     </div>
   </div>
 </header>
@@ -1521,10 +1536,10 @@
 
   function escHtml(s) {
     return String(s ?? '')
-      .replace(/&/g, '&')
-      .replace(/</g, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"');
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function fmtDate(ts) {
@@ -2284,7 +2299,7 @@
   }
 
   /* =========================================================
-     7. 과목별 그룹 구성 & 스크롤 지연 렌더링(1과목 -> 2 -> 3 -> 4)
+     7. 과목별 그룹 구성, 연동 셀렉트 & 스크롤 지연 렌더링
      ========================================================= */
   function currentQuestions() {
     return state.questionsBySubject[state.subject] || [];
@@ -2315,78 +2330,121 @@
     return { filtered, groups: [...map.values()] };
   }
 
-  function renderNavChips() {
+  function renderFilterSelects() {
     const allQ = currentQuestions();
 
-    // 1) 종목 칩
-    const subjBox = $('subjectChips');
-    subjBox.replaceChildren();
+    // 1) 종목 <select>
+    const subjSel = $('subjectSelect');
+    subjSel.replaceChildren();
     SUBJECTS.forEach((s) => {
       const hasData = (state.questionsBySubject[s.code] || []).length > 0;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip' + (state.subject === s.code ? ' active' : '') + (!s.enabled && !hasData ? ' soon' : '');
-      b.textContent = s.label + (!s.enabled && !hasData ? ' (예정)' : '');
-      b.title = s.fullName;
-      b.onclick = async () => {
-        if (state.subject === s.code) return;
-        state.subject = s.code;
-        await loadSubjectData(s.code);
-        renderAll({ reset: true });
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      };
-      subjBox.append(b);
+      const opt = document.createElement('option');
+      opt.value = s.code;
+      opt.textContent = s.label + (!s.enabled && !hasData ? ' (예정)' : '');
+      subjSel.append(opt);
     });
+    subjSel.value = state.subject;
 
-    // 2) 시행연도 칩
+    // 2) 연도 <select> (현재 종목의 기출 데이터와 연동)
     const years = [...new Set(allQ.map((q) => q.year).filter(Boolean))].sort((a, b) => b - a);
-    if (state.year !== 'ALL' && !years.includes(Number(state.year))) state.year = 'ALL';
-    const yearBox = $('yearChips');
-    yearBox.replaceChildren();
-    const mkChip = (box, label, active, onClick) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip' + (active ? ' active' : '');
-      b.textContent = label;
-      b.onclick = onClick;
-      box.append(b);
-    };
-    mkChip(yearBox, '전체', state.year === 'ALL', () => {
-      state.year = 'ALL';
-      state.round = 'ALL';
-      renderAll({ reset: true });
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    });
-    years.forEach((y) => {
-      mkChip(yearBox, `${y}년`, String(state.year) === String(y), () => {
-        state.year = String(y);
-        state.round = selectLatestRoundForYear(allQ, state.year);
-        renderAll({ reset: true });
-        window.scrollTo({ top: 0, behavior: 'instant' });
+    if (state.year !== 'ALL' && !years.includes(Number(state.year))) {
+      state.year = years.length ? String(years[0]) : 'ALL';
+    }
+    const yearSel = $('yearSelect');
+    yearSel.replaceChildren();
+    if (!years.length) {
+      const opt = document.createElement('option');
+      opt.value = 'ALL';
+      opt.textContent = '없음';
+      yearSel.append(opt);
+      yearSel.disabled = true;
+    } else {
+      yearSel.disabled = false;
+      const optAll = document.createElement('option');
+      optAll.value = 'ALL';
+      optAll.textContent = '전체';
+      yearSel.append(optAll);
+      years.forEach((y) => {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = `${y}년`;
+        yearSel.append(opt);
       });
-    });
+      yearSel.value = state.year;
+    }
 
-    // 3) 시행회차 칩
-    const yearFiltered = state.year === 'ALL' ? allQ : allQ.filter((q) => String(q.year) === String(state.year));
-    const rounds = [...new Set(yearFiltered.map((q) => q.round).filter(Boolean))].sort((a, b) => b - a);
+    // 3) 회차 <select> (종목 + 선택 연도와 연동)
+    const yearFiltered = state.year === 'ALL'
+      ? allQ
+      : allQ.filter((q) => String(q.year) === String(state.year));
+
+    const roundYearMap = new Map();
+    yearFiltered.forEach((q) => {
+      if (!q.round) return;
+      if (!roundYearMap.has(q.round)) roundYearMap.set(q.round, q.year || 0);
+    });
+    const rounds = [...roundYearMap.keys()].sort((a, b) => b - a);
+
     if (state.round !== 'ALL' && !rounds.includes(Number(state.round))) {
       state.round = rounds.length ? String(rounds[0]) : 'ALL';
     }
-    const roundBox = $('roundChips');
-    roundBox.replaceChildren();
-    mkChip(roundBox, '전체', state.round === 'ALL', () => {
-      state.round = 'ALL';
-      renderAll({ reset: true });
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    });
-    rounds.forEach((r) => {
-      mkChip(roundBox, `${r}회`, String(state.round) === String(r), () => {
-        state.round = String(r);
-        renderAll({ reset: true });
-        window.scrollTo({ top: 0, behavior: 'instant' });
+
+    const roundSel = $('roundSelect');
+    roundSel.replaceChildren();
+    if (!rounds.length) {
+      const opt = document.createElement('option');
+      opt.value = 'ALL';
+      opt.textContent = '없음';
+      roundSel.append(opt);
+      roundSel.disabled = true;
+    } else {
+      roundSel.disabled = false;
+      const optAll = document.createElement('option');
+      optAll.value = 'ALL';
+      optAll.textContent = '전체';
+      roundSel.append(optAll);
+      rounds.forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = String(r);
+        const y = roundYearMap.get(r);
+        opt.textContent = (state.year === 'ALL' && y) ? `${r}회 (${String(y).slice(-2)})` : `${r}회`;
+        roundSel.append(opt);
       });
-    });
+      roundSel.value = state.round;
+    }
   }
+
+  $('subjectSelect').addEventListener('change', async (e) => {
+    const nextCode = e.target.value;
+    if (state.subject === nextCode) return;
+    state.subject = nextCode;
+    await loadSubjectData(nextCode);
+    renderAll({ reset: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
+  $('yearSelect').addEventListener('change', (e) => {
+    const nextYear = e.target.value;
+    state.year = nextYear;
+    if (nextYear === 'ALL') {
+      state.round = 'ALL';
+    } else {
+      state.round = selectLatestRoundForYear(currentQuestions(), nextYear);
+    }
+    renderAll({ reset: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+
+  $('roundSelect').addEventListener('change', (e) => {
+    const nextRound = e.target.value;
+    state.round = nextRound;
+    if (nextRound !== 'ALL' && state.year === 'ALL') {
+      const matched = currentQuestions().find((q) => String(q.round) === String(nextRound) && q.year);
+      if (matched) state.year = String(matched.year);
+    }
+    renderAll({ reset: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
 
   function renderBanner() {
     const banner = $('dataBanner');
@@ -2879,7 +2937,7 @@
 
   function renderAll({ reset = true } = {}) {
     renderBanner();
-    renderNavChips();
+    renderFilterSelects();
     renderList({ reset });
   }
 
@@ -3364,7 +3422,6 @@
     $('btnImportAns').disabled = true;
 
     try {
-      // 설정 탭에서 방금 입력한 Firebase 설정이 있으면 반영
       readSettingsFromForm();
 
       const data = JSON.parse(await file.text());
@@ -3375,18 +3432,14 @@
         return;
       }
 
-      // 1) 아직 로컬에 로드되지 않은 Firestore 기존 답안이 있는지 대상 ID만 선조회
       const hasFirebase = Boolean(fbBaseUrl());
       if (hasFirebase) {
         setImportStatus('loading', `<span class="spinner spinner-xs"></span><span>기존 클라우드 답안 확인 중… (${incomingEntries.length}문항 대조)</span>`);
         try {
           await fetchCloudDocsByIds(incomingEntries.map(([k]) => k));
-        } catch {
-          // 오프라인 등 조회 실패 시 로컬 상태 기준으로 병합 진행
-        }
+        } catch {}
       }
 
-      // 2) 합집합 병합 (기존 답안 유지, 신규 추가, 최신 항목만 갱신 + 기존 버전 이력 보존)
       const nowBase = Date.now();
       let addedCount = 0;
       let updatedCount = 0;
@@ -3446,7 +3499,6 @@
         skippedCount++;
       });
 
-      // 로컬 저장 및 화면 즉시 반영
       saveAnswersToLocal();
       renderList({ reset: false });
 
@@ -3457,7 +3509,6 @@
         return;
       }
 
-      // 3) 새로 추가되거나 갱신된 항목만 Firebase Firestore에 자동 업로드
       if (!hasFirebase) {
         const msg = `로컬 병합 완료 (신규 ${addedCount} · 갱신 ${updatedCount} · 유지 ${skippedCount}) — Firebase 미설정으로 로컬에만 저장됨`;
         setImportStatus('warn', `💾 ${msg}`);
