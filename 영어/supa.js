@@ -9,7 +9,10 @@ async function sdCall(path) {
   try {
     const r = await fetch(SD + path, { headers: { 'x-api-key': sdKey() }, signal: c.signal });
     const data = await r.json().catch(() => null);
-    if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
+    if (!r.ok) {
+      const msg = (data && (data.message || data.error || data.detail)) || ('HTTP ' + r.status);
+      throw Object.assign(new Error(typeof msg === 'string' ? msg : JSON.stringify(msg)), { status: r.status, data });
+    }
     return { status: r.status, data };
   } finally { clearTimeout(t); }
 }
@@ -102,8 +105,11 @@ async function fetchAuto(id) {
     store.del('nocap:' + id);
     await sdIngest(id, raw, items);
   } catch (e) {
-    const why = e.status === 401 ? 'API 키가 맞지 않습니다' : e.status === 429 ? '크레딧 또는 호출 한도를 넘었습니다'
-      : e.status === 404 || e.status === 403 ? '비공개이거나 제한된 영상입니다' : e.message;
+    const why = e.status === 401 ? 'API 키가 맞지 않습니다'
+      : e.status === 429 ? '크레딧 또는 호출 한도를 넘었습니다'
+      : e.status === 404 ? `자막/경로를 찾지 못했습니다 (${e.message})`
+      : e.status === 403 ? `접근이 거부되었습니다 (${e.message})`
+      : e.message;
     if (isEmpty(id)) sdPanel(`가져오기 실패: ${why}`, [['다시 시도', () => fetchAuto(id), true], manual]);
   } finally { sdBusy.delete(id); }
 }
