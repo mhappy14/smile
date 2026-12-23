@@ -2429,13 +2429,9 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
 
-  $('roundSelect').addEventListener('change', (e) => {
-    const nextRound = e.target.value;
-    state.round = nextRound;
-    if (nextRound !== 'ALL' && state.year === 'ALL') {
-      const matched = currentQuestions().find((q) => String(q.round) === String(nextRound) && q.year);
-      if (matched) state.year = String(matched.year);
-    }
+$('roundSelect').addEventListener('change', (e) => {
+    state.year = 'ALL';
+    state.round = e.target.value;
     renderAll({ reset: true });
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
