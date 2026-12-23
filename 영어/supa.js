@@ -1,4 +1,4 @@
-/* Supadata: 등록된 자막만 가져오기(mode=native). 호출은 Netlify 중계(_redirects의 /sd/)를 거침 */
+/* Supadata: 등록된 자막만 가져오기(mode=native). 호출은 Cloudflare 프록시(/sd/)를 거침 */
 const SD = '/sd/';
 const sdKey = () => (store.get('skey') || '').trim();
 const sdBusy = new Set();   // 같은 영상 중복 호출 방지
@@ -26,7 +26,14 @@ async function sdCredits() {
     return { left, text: sdLeft };
   } catch (e) {
     sdLeft = '';
-    return { left: null, text: e.status === 401 ? 'API 키가 맞지 않습니다. ⚙️에서 확인해 주세요.' : '남은 크레딧을 확인하지 못했습니다.' };
+    return {
+      left: null,
+      text: e.status === 401
+        ? 'API 키가 맞지 않습니다. ⚙️에서 확인해 주세요.'
+        : e.status === 404
+          ? '프록시(/sd/) 경로를 찾지 못했습니다. 배포 설정을 확인해 주세요.'
+          : '남은 크레딧을 확인하지 못했습니다.',
+    };
   }
 }
 
@@ -104,16 +111,14 @@ async function fetchAuto(id) {
     }
     store.del('nocap:' + id);
     await sdIngest(id, raw, items);
-} catch (e) {
-  sdLeft = '';
-  return {
-    left: null,
-    text: e.status === 401
-      ? 'API 키가 맞지 않습니다. ⚙️에서 확인해 주세요.'
-      : e.status === 404
-        ? '프록시(/sd/) 경로를 찾지 못했습니다. 배포 설정을 확인해 주세요.'
-        : '남은 크레딧을 확인하지 못했습니다.',
-  };
+  } catch (e) {
+    const why = e.status === 401 ? 'API 키가 맞지 않습니다'
+      : e.status === 429 ? '크레딧 또는 호출 한도를 넘었습니다'
+      : e.status === 404 ? `자막/경로를 찾지 못했습니다 (${e.message})`
+      : e.status === 403 ? `접근이 거부되었습니다 (${e.message})`
+      : e.message;
+    if (isEmpty(id)) sdPanel(`가져오기 실패: ${why}`, [['다시 시도', () => fetchAuto(id), true], manual]);
+  } finally { sdBusy.delete(id); }
 }
 
 /* 받은 자막은 번역 전에 먼저 저장(크레딧을 다시 쓰지 않도록) → 문장 분리 → 번역 → 공유 */
