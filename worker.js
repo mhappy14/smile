@@ -1,5 +1,5 @@
 // 공통 진입 라우터 (wrangler.jsonc의 main)
-import economicWorker from "./worker-economic.js";
+import economicWorker from "./worker-economy.js";
 import englishWorker from "./worker-english.js";
 
 export default {
