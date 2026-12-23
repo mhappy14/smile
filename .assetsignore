@@ -1,4 +1,6 @@
 worker.js
+worker-economic.js
+worker-english.js
 wrangler.jsonc
 netlify.toml
 scripts/
