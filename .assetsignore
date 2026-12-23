@@ -1,5 +1,5 @@
 worker.js
-worker-economic.js
+worker-economy.js
 worker-english.js
 wrangler.jsonc
 netlify.toml
